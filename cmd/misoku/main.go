@@ -54,6 +54,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "paste-image" {
 		os.Exit(runPasteImage(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "mcp" {
+		os.Exit(runMCP(os.Args[2:], cfg, cfgErr, cfgPath))
+	}
 
 	args := os.Args[1:]
 	tutorDir := ""    // the tutorial vault, when misoku tutor is played
