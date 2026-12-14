@@ -153,6 +153,26 @@ func SetFrontMatterField(text, key, value string) string {
 	return strings.Join(append(out, lines[fm.EndLine:]...), "\n")
 }
 
+// RemoveFrontMatterField removes every field matching key (case-insensitively)
+// from text's front matter, including multi-line YAML lists. If there is no
+// front matter block or key is absent, text is returned unchanged.
+func RemoveFrontMatterField(text, key string) string {
+	for {
+		fm := ParseFrontMatter(text)
+		if fm.EndLine < 0 {
+			return text
+		}
+		f, ok := fm.Get(key)
+		if !ok {
+			return text
+		}
+		lines := strings.Split(text, "\n")
+		out := append([]string{}, lines[:f.Line]...)
+		out = append(out, lines[f.EndLine+1:]...)
+		text = strings.Join(out, "\n")
+	}
+}
+
 // quote wraps value in quotes when YAML would read it as something else: a
 // mapping (": "), a comment ("#"), a flow list or map, a quoted string, or
 // a value with edge spaces. It uses single quotes when value holds '"'.

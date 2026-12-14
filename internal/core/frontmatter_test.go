@@ -151,3 +151,25 @@ func TestSetFrontMatterFieldQuoting(t *testing.T) {
 		}
 	}
 }
+
+func TestRemoveFrontMatterField(t *testing.T) {
+	cases := []struct {
+		name, text, key, want string
+	}{
+		{"scalar field", "---\ntitle: A\nstatus: draft\n---\nbody", "status", "---\ntitle: A\n---\nbody"},
+		{"case insensitive", "---\nTitle: A\nStatus: draft\n---\nbody", "status", "---\nTitle: A\n---\nbody"},
+		{"multiline list", "---\ntags:\n  - a\n  - b\nstatus: ok\n---\nbody", "tags", "---\nstatus: ok\n---\nbody"},
+		{"flow list", "---\ntags: [a, b]\nstatus: ok\n---\nbody", "tags", "---\nstatus: ok\n---\nbody"},
+		{"missing key unchanged", "---\ntitle: A\n---\nbody", "missing", "---\ntitle: A\n---\nbody"},
+		{"no frontmatter unchanged", "# Title\nbody", "title", "# Title\nbody"},
+		{"crlf preserved", "---\r\ntitle: A\r\nstatus: draft\r\n---\r\nbody\r\n", "status", "---\r\ntitle: A\r\n---\r\nbody\r\n"},
+		{"duplicate key removes all", "---\nk: 1\nother: x\nK: 2\n---\nbody", "k", "---\nother: x\n---\nbody"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := core.RemoveFrontMatterField(c.text, c.key); got != c.want {
+				t.Fatalf("got\n%q\nwant\n%q", got, c.want)
+			}
+		})
+	}
+}
