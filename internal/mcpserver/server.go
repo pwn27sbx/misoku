@@ -47,12 +47,15 @@ type Options struct {
 	Version  string
 	ReadOnly bool
 	Render   RenderFunc
+	// HasTrash reports whether the OS Trash is available; defaults to core.HasTrash.
+	HasTrash func() bool
 }
 
 type server struct {
 	store    *core.Store
 	index    *core.LinkIndex
 	render   RenderFunc
+	hasTrash func() bool
 	readOnly bool
 	mu       sync.Mutex
 }
@@ -67,10 +70,15 @@ func New(opts Options) (*mcp.Server, error) {
 	if ver == "" {
 		ver = "dev"
 	}
+	hasTrash := opts.HasTrash
+	if hasTrash == nil {
+		hasTrash = core.HasTrash
+	}
 	s := &server{
 		store:    opts.Store,
 		index:    core.NewLinkIndex(nil),
 		render:   opts.Render,
+		hasTrash: hasTrash,
 		readOnly: opts.ReadOnly,
 	}
 	srv := mcp.NewServer(&mcp.Implementation{

@@ -221,15 +221,15 @@ func TestReadToolsAndResources(t *testing.T) {
 
 	t.Run("misoku_read_note", func(t *testing.T) {
 		var out struct {
-			ID              string         `json:"id"`
-			Title           string         `json:"title"`
-			Content         string         `json:"content"`
-			Frontmatter     map[string]any `json:"frontmatter"`
-			Tags            []string       `json:"tags"`
-			OutLinks        []string       `json:"out_links"`
-			UnresolvedLinks []string       `json:"unresolved_links"`
+			ID              string          `json:"id"`
+			Title           string          `json:"title"`
+			Content         string          `json:"content"`
+			Frontmatter     map[string]any  `json:"frontmatter"`
+			Tags            []string        `json:"tags"`
+			OutLinks        []string        `json:"out_links"`
+			UnresolvedLinks []string        `json:"unresolved_links"`
 			Backlinks       []core.Backlink `json:"backlinks"`
-			ContentHash     string         `json:"content_hash"`
+			ContentHash     string          `json:"content_hash"`
 		}
 		callToolJSON(t, cs, "misoku_read_note", map[string]any{"note": "[[Alpha]]"}, &out)
 		if out.ID != "Alpha.md" || out.Title != "Alpha" {
