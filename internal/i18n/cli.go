@@ -404,6 +404,7 @@ func init() {
   misoku [folder] [flags]                  open your notes: the folder given, else $MISOKU_WORKSPACE,
                                            else notes_dir in the config, else the current folder
   misoku export <note.md> [-o out.pdf]     export a note to PDF
+  misoku mcp [--dir <folder>] [--read-only]  run a local MCP server over stdio for AI agents
   misoku paste-image [--dir <folder>]      save the picture in the clipboard under <folder>/assets
                                            and print the path to link it (--link prints the link)
   misoku sync setup [--dir <folder>]       sync a folder through a private GitHub repository (recommended)
@@ -792,6 +793,7 @@ Flags:
   misoku [carpeta] [opciones]              abre tus notas: la carpeta indicada, si no $MISOKU_WORKSPACE,
                                            si no notes_dir de la configuración, si no la carpeta actual
   misoku export <nota.md> [-o salida.pdf]  exporta una nota a PDF
+  misoku mcp [--dir <carpeta>] [--read-only]  ejecuta un servidor MCP local por stdio para agentes de IA
   misoku paste-image [--dir <carpeta>]     guarda la imagen del portapapeles en <carpeta>/assets
                                            y muestra la ruta para enlazarla (--link muestra el enlace)
   misoku sync setup [--dir <carpeta>]      sincroniza una carpeta con un repositorio privado de GitHub (recomendado)

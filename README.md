@@ -54,6 +54,7 @@ misoku ~/Notes                # open a specific folder
 misoku --theme catppuccin     # pick one of 97 bundled themes (or custom JSON themes)
 misoku tutor                  # interactive tutorial (English & Spanish)
 misoku export note.md         # export a note to A4 PDF
+misoku mcp                    # run a local MCP server over stdio for AI agents
 misoku sync setup             # connect a private GitHub repo for sync
 misoku sync init <git-url>    # connect any git remote (SSH, GitLab, Gitea)
 misoku paste-image            # save clipboard image under ./assets
@@ -76,8 +77,15 @@ misoku paste-image            # save clipboard image under ./assets
 - **Daily notes & templates:** `space o d` opens today's daily note (`Daily/YYYY-MM-DD.md` in English, `Diario/` in Spanish or existing vaults); `/template` inserts reusable templates with `{{date}}` and `{{title}}`.
 - **Transparent terminal theme support:** `"ui": {"transparent": true}` lets terminal opacity and blur (e.g. Ghostty / Omarchy) show through.
 
+## Use Misoku from AI agents (MCP)
+
+Run `misoku mcp` to expose your vault over stdio via the Model Context Protocol to Claude Code, OpenCode, or Antigravity — with `[[wiki link]]` resolution, backlinks, link graph, optimistic concurrency (`expected_hash`), automatic relinking on rename/move, Trash-only deletes, and rendered page images. Pass `--read-only` to disable write tools.
+
+See [MCP Server](docs/mcp.md) for setup snippets, safety guarantees, and the full tool reference.
+
 ## Documentation
 
+- [MCP Server](docs/mcp.md) — connect Claude Code, OpenCode, and Antigravity to your vault
 - [Shortcuts & Command Palette](docs/shortcuts.md) — configurable `keys`, leader guide, explorer, and graph bindings
 - [Configuration, Appearance & Uninstall](docs/configuration.md) — `ui` options, custom themes, images, flowcharts, equations, PDF export, and uninstall steps
 - [Git Sync](docs/sync.md) — GitHub setup, custom remotes, conflict copies, and troubleshooting

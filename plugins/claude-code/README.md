@@ -40,3 +40,16 @@ The plugin package itself (a `hooks/register` that runs the command and draws
 its tiles) is not delivered here: it needs the Claude Code plugin API, which
 belongs to that host. This README and the JSON line are the contract it must
 follow.
+
+## MCP server (`misoku mcp`)
+
+For full vault access from Claude Code (reading, searching, backlinks, graph,
+safe atomic edits, relinking, and rendered page tiles via `misoku_render_note`),
+Misoku also ships a built-in stdio MCP server:
+
+```sh
+claude mcp add misoku -- misoku mcp
+```
+
+See [docs/mcp.md](../../docs/mcp.md) for the full tool reference and `--read-only`
+mode.
