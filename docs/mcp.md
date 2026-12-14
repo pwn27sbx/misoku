@@ -44,7 +44,7 @@ Add a local MCP entry in `opencode.json`:
 
 ### Antigravity
 
-Add a stdio MCP server entry in your Antigravity MCP configuration (`~/.gemini/antigravity/mcp_config.json`):
+Add a stdio MCP server entry in the Antigravity CLI MCP configuration (`~/.gemini/config/mcp_config.json`; the `agy` CLI reads this file):
 
 ```json
 {
