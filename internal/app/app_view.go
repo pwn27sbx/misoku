@@ -132,14 +132,22 @@ func (m Model) View() string {
 // completion attached to the cursor: neither dims what the user is working on.
 func (m Model) dimsBackdrop() bool { return m.modalOpen() && !m.leaderGuideOpen() }
 
-// noteRows is the editor's view, with the block handles of the reading view.
+// noteRows is the editor's view, with the block handles and heading minimap of
+// the mixed view.
 func (m Model) noteRows() string {
 	v := m.content.View()
-	if !m.handlesLive() || (!m.preview.Hovering() && !m.preview.Dragging()) {
+	showHandles := m.handlesLive() && (m.preview.Hovering() || m.preview.Dragging())
+	showMinimap := m.noteView == viewReading && !m.graphActive() && m.activeBuffer() != nil
+	if !showHandles && !showMinimap {
 		return v
 	}
 	lines := strings.Split(v, "\n")
-	m.preview.DecorateRows(lines, m.content.RenderedY)
+	if showHandles {
+		m.preview.DecorateRows(lines, m.content.RenderedY)
+	}
+	if showMinimap {
+		m.preview.DrawMinimapRows(lines)
+	}
 	return ui.Fit(strings.Join(lines, "\n"), lipgloss.Width(v), len(lines), lipgloss.NewStyle())
 }
 

@@ -17,6 +17,8 @@ version comes from the tag, so nothing else in the tree carries it.
 - Top-of-note metadata card (Variant A) in plain preview and rich view showing clickable status, task progress, Updated / Created dates, and up to 5 backlinks with their status and progress; bottom "Linked from" keeps snippets without duplication.
 - Clickable 1-column heading minimap in the right margin of preview and rich view (`minimap: true` by default; auto-hides on narrow panes or single-screen notes).
 - Out-of-vault MCP agent activity panel in the sidebar footer (`UserCacheDir/misoku/agents/`, `--no-activity`, config `agent_activity: true`) showing connected clients, last 5 clickable edits, and a 10 s active-edit pencil glyph.
+- Read-only note card header above line 1 in the raw Markdown editor view (`editor_card: true` by default), with clickable Status and linked notes.
+- First-launch default view chooser (`default_view`: `"split" | "mixed" | "editor" | "rich"`, reopenable anytime via `Choose default view…` in the command palette) with live miniatures and Mixed view (renamed from Reading view) pre-selected and recommended; Mixed view now refreshes the note card live when ticking checkboxes and draws the clickable heading minimap in the right margin.
 
 ## [0.36.0] - 2026-11-18
 

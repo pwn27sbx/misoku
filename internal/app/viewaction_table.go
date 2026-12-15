@@ -12,6 +12,7 @@ import (
 // Tables
 
 func (m *Model) tableEdited() {
+	m.syncNoteCard()
 	m.preview.SetContent(m.content.Value())
 	m.refreshModified()
 }

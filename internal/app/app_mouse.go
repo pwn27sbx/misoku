@@ -219,6 +219,10 @@ func (m *Model) pressRendered(msg tea.MouseMsg, wheel bool) (tea.Cmd, bool) {
 	if wheel || m.noteView != viewReading || m.graphActive() {
 		return nil, false
 	}
+	if line, ok := m.preview.MinimapLineAt(msg.X, msg.Y); ok {
+		m.content.GotoLine(line + 1)
+		return nil, true
+	}
 	row, col, ok := m.content.RenderedCell(msg.X, msg.Y)
 	if !ok {
 		return nil, false

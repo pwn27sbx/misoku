@@ -148,17 +148,21 @@ func (m Model) drawMinimap(lines []string) {
 	}
 }
 
-// ClickMinimap handles a left click at preview-relative (x, y). If x is on the
-// minimap column while it is visible, it jumps to the nearest heading and
-// returns true.
-func (m *Model) ClickMinimap(x, y int) bool {
+// DrawMinimapRows overlays the 1-column right-margin heading minimap onto
+// rendered pane rows (used by the Mixed view, which draws through the editor).
+func (m Model) DrawMinimapRows(lines []string) {
+	m.drawMinimap(lines)
+}
+
+// MinimapLineAt returns the 0-based document line of the heading nearest to a
+// click at (x, y) when the minimap is visible and x hits its column.
+func (m Model) MinimapLineAt(x, y int) (int, bool) {
 	if !m.minimapVisible() || x != m.width-1 || y < 0 || y >= m.height {
-		return false
+		return 0, false
 	}
 	ticks, _, _, _ := m.minimapRows()
 	if hd, ok := ticks[y]; ok {
-		m.ScrollToLine(hd.line)
-		return true
+		return hd.line, true
 	}
 	bestDist := m.height + 1
 	best := m.headings[0]
@@ -172,6 +176,17 @@ func (m *Model) ClickMinimap(x, y int) bool {
 			best = hd
 		}
 	}
-	m.ScrollToLine(best.line)
+	return best.line, true
+}
+
+// ClickMinimap handles a left click at preview-relative (x, y). If x is on the
+// minimap column while it is visible, it jumps to the nearest heading and
+// returns true.
+func (m *Model) ClickMinimap(x, y int) bool {
+	line, ok := m.MinimapLineAt(x, y)
+	if !ok {
+		return false
+	}
+	m.ScrollToLine(line)
 	return true
 }
