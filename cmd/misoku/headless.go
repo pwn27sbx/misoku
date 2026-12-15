@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/pwn27sbx/misoku/internal/core"
@@ -58,10 +59,73 @@ func headlessPage(store *core.Store, noteID string, cols int, th theme.Theme, ce
 	pal := rich.PaletteFromTheme(th)
 	doc := rich.Parse([]byte(note.Content))
 	dir := filepath.Join(store.Root(), filepath.FromSlash(pathDir(note.ID)))
-	page := engines.New(fonts, pal).Page(doc, cols, rich.ImageOptions{BaseDir: dir, Root: store.Root()})
+	card, linkMeta := headlessMeta(store, note)
+	page := engines.New(fonts, pal).PageWith(doc, cols, rich.ImageOptions{BaseDir: dir, Root: store.Root()}, func(o *rich.LayoutOptions) {
+		o.Card = card
+		o.LinkMeta = linkMeta
+	})
 	// The payload reports the store's note, never the raw argument: a host
 	// keys its tiles by what the store resolved.
 	return page, fonts, pal, note.ID, nil
+}
+
+func headlessMeta(store *core.Store, note core.Page) (*rich.NoteCard, func(string) (core.NoteStatus, core.Progress)) {
+	pages := store.List()
+	idx := core.NewLinkIndex(nil)
+	idx.Update(pages, func(id string) (string, error) {
+		p, err := store.Get(id)
+		if err != nil {
+			return "", err
+		}
+		return p.Content, nil
+	})
+	fm := core.ParseFrontMatter(note.Content)
+	var status core.NoteStatus
+	if f, ok := fm.Get("status"); ok {
+		status = core.ParseStatus(f.Value)
+	}
+	var created string
+	if f, ok := fm.Get("created"); ok && f.List == nil && f.EndLine == f.Line {
+		created = strings.TrimSpace(f.Value)
+	}
+	done, total := core.CountTasks(note.Content)
+	var bls []rich.CardBacklink
+	for _, b := range idx.Backlinks(note.ID) {
+		bd, bt := idx.Progress(b.ID)
+		bls = append(bls, rich.CardBacklink{
+			ID:       b.ID,
+			Title:    b.Title,
+			Status:   idx.Status(b.ID),
+			Progress: core.Progress{Done: bd, Total: bt},
+		})
+	}
+	var card *rich.NoteCard
+	cand := &rich.NoteCard{
+		Status:    status,
+		Progress:  core.Progress{Done: done, Total: total},
+		UpdatedAt: note.UpdatedAt,
+		Created:   created,
+		Backlinks: bls,
+	}
+	if !cand.Empty() {
+		card = cand
+	}
+	linkMeta := func(target string) (core.NoteStatus, core.Progress) {
+		t := strings.TrimSpace(target)
+		if t == "" || strings.HasPrefix(t, "#") || strings.Contains(t, "://") || strings.HasPrefix(strings.ToLower(t), "mailto:") {
+			return core.StatusNone, core.Progress{}
+		}
+		if hash := strings.IndexByte(t, '#'); hash >= 0 {
+			t = t[:hash]
+		}
+		p, ok := core.ResolveNote(pages, t, note.ID)
+		if !ok {
+			return core.StatusNone, core.Progress{}
+		}
+		d, tot := idx.Progress(p.ID)
+		return idx.Status(p.ID), core.Progress{Done: d, Total: tot}
+	}
+	return card, linkMeta
 }
 
 // runHeadless lays the note out at cols cells, writes one PNG per screenful

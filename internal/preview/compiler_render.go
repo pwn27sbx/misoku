@@ -224,6 +224,14 @@ func (c *compiler) properties(raw string) {
 		if strings.EqualFold(f.Key, "cover") || strings.EqualFold(f.Key, "icon") {
 			continue
 		}
+		if !c.cal.Card.Empty() && f.List == nil && f.EndLine == f.Line {
+			if strings.EqualFold(f.Key, "status") && c.cal.Card.Status != core.StatusNone {
+				continue
+			}
+			if strings.EqualFold(f.Key, "created") && c.cal.Card.Created != "" {
+				continue
+			}
+		}
 		p := prop{key: f.Key, value: f.Value, line: f.Line}
 		if f.List != nil || f.EndLine > f.Line {
 			p.value, p.list = strings.Join(f.List, ", "), true

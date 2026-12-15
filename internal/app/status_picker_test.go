@@ -180,7 +180,7 @@ func TestStatusPickerPreservesKeySpellingAndRefusesList(t *testing.T) {
 		}
 		h := newHarnessSize(t, 140, 40, store)
 		h.keys("1")
-		h.clickText("active")
+		h.clickText("Active")
 		view := ansi.Strip(h.m.View())
 		if !strings.Contains(view, "Set status") {
 			t.Fatalf("clicking status property should open status picker:\n%s", view)

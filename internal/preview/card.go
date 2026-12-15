@@ -197,4 +197,15 @@ func FormatRelativeTime(t time.Time) string {
 	return relativeTime(t)
 }
 
+func startsWithHeading(lines []string) bool {
+	for _, l := range lines {
+		t := strings.TrimSpace(l)
+		if t == "" {
+			continue
+		}
+		return headingRegex.MatchString(t)
+	}
+	return false
+}
+
 var _ = fmt.Sprintf

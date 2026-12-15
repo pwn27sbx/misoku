@@ -339,16 +339,22 @@ func (c *compiler) compile(input string) {
 	meta, body := SplitFrontMatter(input)
 	c.lineOffset = strings.Count(input, "\n") - strings.Count(body, "\n")
 	input = body
+	input = htmlCommentRegex.ReplaceAllString(strings.ReplaceAll(input, "\t", "    "), "")
+	lines := strings.Split(input, "\n")
+
+	deferCard := false
 	if c.depth == 0 {
 		c.header(meta)
-		c.noteCard(c.cal.Card)
-		if meta != nil {
-			c.properties(raw)
+		if !c.cal.Card.Empty() && startsWithHeading(lines) {
+			deferCard = true
+		} else {
+			c.noteCard(c.cal.Card)
+			if meta != nil {
+				c.properties(raw)
+			}
 		}
 	}
 
-	input = htmlCommentRegex.ReplaceAllString(strings.ReplaceAll(input, "\t", "    "), "")
-	lines := strings.Split(input, "\n")
 	var numbers map[int]string // outline numbers by line, when on
 	if c.depth == 0 && c.st.look.HeadingNumbers {
 		numbers = headingNumbers(lines)
@@ -498,6 +504,14 @@ func (c *compiler) compile(input string) {
 				hidden := sectionLength(lines, i, level)
 				heading[len(heading)-1] += c.st.muted.Render("  " + i18n.N(i18n.PreviewHiddenLines, hidden, hidden))
 				c.emit(heading...)
+				if deferCard {
+					deferCard = false
+					c.blank()
+					c.noteCard(c.cal.Card)
+					if meta != nil {
+						c.properties(raw)
+					}
+				}
 				i = end - 1 // the section's lines draw nothing
 				continue
 			}
@@ -513,6 +527,13 @@ func (c *compiler) compile(input string) {
 				c.emit(c.st.headings[0].Render(strings.Repeat("━", min(c.width, max(ansi.StringWidth(m[2])+2, 8)))))
 			}
 			c.blank()
+			if deferCard {
+				deferCard = false
+				c.noteCard(c.cal.Card)
+				if meta != nil {
+					c.properties(raw)
+				}
+			}
 
 		case checkboxRegex.MatchString(line):
 			c.flushPara()

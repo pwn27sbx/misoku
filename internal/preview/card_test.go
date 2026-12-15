@@ -94,4 +94,62 @@ func TestNoteCardVariantAAndQuietDefault(t *testing.T) {
 			t.Fatalf("Created must never be invented when absent:\n%s", plain)
 		}
 	})
+
+	t.Run("card renders after leading title and hides status/created from properties", func(t *testing.T) {
+		note := "---\nstatus: active\ncreated: 2026-12-01\ntags: sync, backend\n---\n# Sync Engine\n\n- [x] one\n- [ ] two\n"
+		card := &preview.NoteCard{
+			Status:    core.StatusActive,
+			Progress:  core.Progress{Done: 1, Total: 2},
+			UpdatedAt: time.Now().Add(-24 * time.Hour),
+			Created:   "2026-12-01",
+		}
+		out, _ := preview.CompileHits(note, th, 74, "", preview.CalendarView{Card: card})
+		plain := ansi.Strip(out)
+		iTitle := strings.Index(plain, "Sync Engine")
+		iCard := strings.Index(plain, "╭")
+		iProps := strings.Index(plain, "┌")
+		if iTitle < 0 || iCard < 0 || iProps < 0 {
+			t.Fatalf("expected title, card, and properties table:\n%s", plain)
+		}
+		if !(iTitle < iCard && iCard < iProps) {
+			t.Fatalf("want order title (%d) < card (%d) < properties (%d):\n%s", iTitle, iCard, iProps, plain)
+		}
+		propsPart := plain[iProps:]
+		if strings.Contains(propsPart, "status") || strings.Contains(propsPart, "created") {
+			t.Fatalf("properties table must hide status and created while card shows them:\n%s", propsPart)
+		}
+		if !strings.Contains(propsPart, "tags") {
+			t.Fatalf("properties table must keep other fields (tags):\n%s", propsPart)
+		}
+	})
+
+	t.Run("properties table omitted when only status and created exist", func(t *testing.T) {
+		note := "---\nstatus: active\ncreated: 2026-12-01\n---\n# Only Card Props\n\nBody.\n"
+		card := &preview.NoteCard{
+			Status:    core.StatusActive,
+			UpdatedAt: time.Now(),
+			Created:   "2026-12-01",
+		}
+		out, _ := preview.CompileHits(note, th, 74, "", preview.CalendarView{Card: card})
+		plain := ansi.Strip(out)
+		if strings.Contains(plain, "┌") {
+			t.Fatalf("properties table should be omitted when only status/created exist:\n%s", plain)
+		}
+	})
+
+	t.Run("card renders at top when note has no leading heading", func(t *testing.T) {
+		note := "---\nstatus: active\ntags: ops\n---\nJust a paragraph without heading.\n"
+		card := &preview.NoteCard{
+			Status:    core.StatusActive,
+			UpdatedAt: time.Now(),
+		}
+		out, _ := preview.CompileHits(note, th, 74, "", preview.CalendarView{Card: card})
+		plain := ansi.Strip(out)
+		iCard := strings.Index(plain, "╭")
+		iProps := strings.Index(plain, "┌")
+		iBody := strings.Index(plain, "Just a paragraph")
+		if !(iCard >= 0 && iCard < iProps && iProps < iBody) {
+			t.Fatalf("want card (%d) < properties (%d) < body (%d):\n%s", iCard, iProps, iBody, plain)
+		}
+	})
 }

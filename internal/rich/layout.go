@@ -177,19 +177,53 @@ func Layout(doc Document, opts LayoutOptions) *Page {
 	}
 	l.content = content
 	l.x0 = pageMargin
-	cardInserted := opts.Card.Empty()
-	for i, b := range doc.Blocks {
-		if !cardInserted && (i > 0 || b.Kind != KindHeading || b.Level != 1) {
-			l.noteCard(opts.Card)
-			cardInserted = true
+	if opts.Card.Empty() {
+		for _, b := range doc.Blocks {
+			l.block(b, 0)
 		}
-		l.block(b, 0)
-	}
-	if !cardInserted {
+	} else {
+		var propsBlock *Block
+		rest := doc.Blocks
+		if len(rest) > 0 && rest[0].Kind == KindProperties {
+			filtered := filterRichProps(rest[0], opts.Card)
+			if len(filtered.Rows) > 0 {
+				propsBlock = &filtered
+			}
+			rest = rest[1:]
+		}
+		if len(rest) > 0 && rest[0].Kind == KindHeading {
+			l.block(rest[0], 0)
+			rest = rest[1:]
+		}
 		l.noteCard(opts.Card)
+		if propsBlock != nil {
+			l.block(*propsBlock, 0)
+		}
+		for _, b := range rest {
+			l.block(b, 0)
+		}
 	}
 	p.Height = l.y
 	return p
+}
+
+func filterRichProps(b Block, card *NoteCard) Block {
+	var kept [][]string
+	for _, row := range b.Rows {
+		if len(row) == 0 {
+			continue
+		}
+		k := strings.TrimSpace(row[0])
+		if strings.EqualFold(k, "status") && card.Status != core.StatusNone {
+			continue
+		}
+		if strings.EqualFold(k, "created") && card.Created != "" {
+			continue
+		}
+		kept = append(kept, row)
+	}
+	b.Rows = kept
+	return b
 }
 
 type layouter struct {
