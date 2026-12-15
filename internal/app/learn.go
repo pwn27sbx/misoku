@@ -43,7 +43,7 @@ func (m *Model) offerLearn() {
 		}
 		return
 	}
-	if !m.learnPending || m.viewMode != viewModeDashboard || m.modalOpen() {
+	if !m.learnPending || m.chooseViewPending || m.viewChooser != nil || m.viewMode != viewModeDashboard || m.modalOpen() {
 		return
 	}
 	if m.width < MinTermWidth || m.height < MinTermHeight {

@@ -34,3 +34,17 @@ func learnDue(c learnCheck) bool {
 	}
 	return false
 }
+
+// viewDue reports whether misoku offers the first-launch default view chooser:
+// same workspace/terminal/config gates as learnDue, whenever default_view is
+// still unset in config.json.
+func viewDue(c learnCheck) bool {
+	if !c.Terminal || c.TutorDir != "" || c.ConfigErr != nil || c.ConfigPath == "" || c.Config.DefaultView != "" {
+		return false
+	}
+	switch c.Choice.Source {
+	case fromNotesDir, fromCwd, fromEnv:
+		return true
+	}
+	return false
+}

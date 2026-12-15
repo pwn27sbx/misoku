@@ -111,6 +111,13 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.flushPreview()
 		m.updateLayout()
 		m.refreshRich()
+		m.offerChooseView()
+		m.offerLearn()
+		return m, nil
+	case viewChosenMsg:
+		if msg.err != nil {
+			m.setError(i18n.T(i18n.AppViewChooserErr, msg.err.Error()))
+		}
 		m.offerLearn()
 		return m, nil
 	case tutorialDoneMsg:
@@ -213,6 +220,13 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.(type) {
 		case tea.KeyMsg, tea.MouseMsg:
 			return m, m.menuBox.update(&m, msg)
+		}
+		return m, nil
+	}
+	if m.viewChooser != nil {
+		switch msg.(type) {
+		case tea.KeyMsg, tea.MouseMsg:
+			return m, m.viewChooser.update(&m, msg)
 		}
 		return m, nil
 	}

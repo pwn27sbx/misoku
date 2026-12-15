@@ -40,7 +40,7 @@ func answeredFirstRun(t *testing.T, home string) {
 	if err := os.MkdirAll(filepath.Dir(cfg), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(cfg, []byte(`{"learn_offered": true}`), 0o644); err != nil {
+	if err := os.WriteFile(cfg, []byte(`{"learn_offered": true, "default_view": "split"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -180,7 +180,7 @@ func TestCursorShapeBlockLeavesTheTerminalAlone(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(cfg), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(cfg, []byte(`{"ui": {"cursor_shape": "block"}, "learn_offered": true}`), 0o644); err != nil {
+	if err := os.WriteFile(cfg, []byte(`{"ui": {"cursor_shape": "block"}, "learn_offered": true, "default_view": "split"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	vault := filepath.Join(home, "notes")

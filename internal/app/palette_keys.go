@@ -149,6 +149,12 @@ func (m *Model) paletteEntries() []paletteEntry {
 		}
 		out = append(out, actionEntry(group, label, a.Action, home))
 	}
+	out = append(out, paletteEntry{
+		group: groupGeneral,
+		title: i18n.T(i18n.AppViewChooserPal),
+		long:  i18n.T(i18n.AppViewChooserPalLong),
+		run:   func(m *Model) tea.Cmd { return m.openViewChooser() },
+	})
 	out = append(out, fixedEntries(groupEditor, editorKeys)...)
 	for _, c := range commands {
 		out = append(out, commandEntry(groupCommands, c, home))

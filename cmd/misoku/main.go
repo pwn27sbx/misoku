@@ -140,8 +140,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, missingNotesMessage(choice.Dir))
 		os.Exit(1)
 	}
-	learn := learnDue(learnCheck{Choice: choice, TutorDir: tutorDir, ConfigPath: cfgPath, ConfigErr: cfgErr, Config: cfg,
-		Terminal: isTerminal(os.Stdin) && isTerminal(os.Stdout)})
+	lc := learnCheck{Choice: choice, TutorDir: tutorDir, ConfigPath: cfgPath, ConfigErr: cfgErr, Config: cfg,
+		Terminal: isTerminal(os.Stdin) && isTerminal(os.Stdout)}
+	learn := learnDue(lc)
+	chooseView := viewDue(lc)
 	workspace := choice.Dir
 
 	store, err := core.NewStore(workspace)
@@ -229,6 +231,9 @@ func main() {
 		store := tutorialProgress(dir)
 		store.ScanDir(cat, dir, tutor.DirEnv(dir))
 		appOpts = append(appOpts, app.WithLearn(store, cat))
+	}
+	if chooseView {
+		appOpts = append(appOpts, app.WithChooseView(true))
 	}
 	if learn {
 		appOpts = append(appOpts, app.WithLearnOffer(true))

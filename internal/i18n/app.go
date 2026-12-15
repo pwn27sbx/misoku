@@ -762,6 +762,27 @@ const (
 	AppReading            Key = "app.reading"
 	AppRichUnavailable    Key = "app.rich_unavailable"
 	AppUnknownDefaultView Key = "app.unknown_default_view"
+	AppViewChooserTitle   Key = "app.view_chooser_title"
+	AppViewChooserSub     Key = "app.view_chooser_sub"
+	AppViewChooserRec     Key = "app.view_chooser_rec"
+	AppViewChooserMixed   Key = "app.view_chooser_mixed"
+	AppViewChooserMixedD  Key = "app.view_chooser_mixed_desc"
+	AppViewChooserSplit   Key = "app.view_chooser_split"
+	AppViewChooserSplitD  Key = "app.view_chooser_split_desc"
+	AppViewChooserEditor  Key = "app.view_chooser_editor"
+	AppViewChooserEditorD Key = "app.view_chooser_editor_desc"
+	AppViewChooserRich    Key = "app.view_chooser_rich"
+	AppViewChooserRichD   Key = "app.view_chooser_rich_desc"
+	AppViewChooserRichH   Key = "app.view_chooser_rich_head"
+	AppViewChooserRichB1  Key = "app.view_chooser_rich_b1"
+	AppViewChooserRichB2  Key = "app.view_chooser_rich_b2"
+	AppViewChooserRichB3  Key = "app.view_chooser_rich_b3"
+	AppViewChooserRichN   Key = "app.view_chooser_rich_note"
+	AppViewChooserFoot    Key = "app.view_chooser_foot"
+	AppViewChooserHints   Key = "app.view_chooser_hints"
+	AppViewChooserPal     Key = "app.view_chooser_pal"
+	AppViewChooserPalLong Key = "app.view_chooser_pal_long"
+	AppViewChooserErr     Key = "app.view_chooser_err"
 	AppRichTmuxOff        Key = "app.rich_tmux_off"
 	AppRichNoOutput       Key = "app.rich_no_output"
 	AppRichNarrow         Key = "app.rich_narrow"
@@ -870,6 +891,27 @@ func init() {
 		AppReading:            "Reading…",
 		AppRichUnavailable:    "Rich view unavailable: this terminal or pane cannot draw images",
 		AppUnknownDefaultView: "Unknown default_view %q — using split view",
+		AppViewChooserTitle:   "Choose your default view",
+		AppViewChooserSub:     "Pick how notes open when you start Misoku. Each preview below is rendered live.",
+		AppViewChooserRec:     "★ Recommended",
+		AppViewChooserMixed:   "Mixed view",
+		AppViewChooserMixedD:  "Rendered and editable in one clean, focused pane.",
+		AppViewChooserSplit:   "Split view",
+		AppViewChooserSplitD:  "Raw Markdown on the left, live preview on the right.",
+		AppViewChooserEditor:  "Markdown editor",
+		AppViewChooserEditorD: "Full-width raw Markdown with read-only note card above line 1.",
+		AppViewChooserRich:    "Rich view",
+		AppViewChooserRichD:   "Read-only typeset document rendered with terminal graphics.",
+		AppViewChooserRichH:   "Graphical page rendering (Kitty protocol)",
+		AppViewChooserRichB1:  "Proportional body & heading typography",
+		AppViewChooserRichB2:  "Crisp inline images, Mermaid diagrams & LaTeX math",
+		AppViewChooserRichB3:  "Read-only page with note card & heading minimap",
+		AppViewChooserRichN:   "Falls back to Mixed view if your terminal does not support graphics.",
+		AppViewChooserFoot:    "You can change it anytime: Space p / Space r / Space V, or 'Choose default view' in the palette.",
+		AppViewChooserHints:   "1-4 pick · ↑↓←→ move · Enter confirm · Esc keep Split",
+		AppViewChooserPal:     "Choose default view…",
+		AppViewChooserPalLong: "Opens the default view chooser so you can pick Mixed, Split, Markdown editor or Rich view for startup.",
+		AppViewChooserErr:     "Could not save default_view: %s",
 		AppRichTmuxOff:        "Rich view needs tmux passthrough: run tmux set -g allow-passthrough on, then reopen the terminal",
 		AppRichNoOutput:       "Rich view unavailable: the program has no image output",
 		AppRichNarrow:         "Rich view needs at least %d columns; this pane has %d",
@@ -976,6 +1018,27 @@ func init() {
 		AppReading:            "Leyendo…",
 		AppRichUnavailable:    "La vista rica no está disponible: esta terminal o este panel no pueden dibujar imágenes",
 		AppUnknownDefaultView: "Valor desconocido en default_view %q — usando vista dividida",
+		AppViewChooserTitle:   "Elige tu vista por defecto",
+		AppViewChooserSub:     "Elige cómo se abren las notas al iniciar Misoku. Cada vista previa se renderiza en vivo.",
+		AppViewChooserRec:     "★ Recomendada",
+		AppViewChooserMixed:   "Vista mixta",
+		AppViewChooserMixedD:  "Renderizada y editable en un solo panel limpio.",
+		AppViewChooserSplit:   "Vista dividida",
+		AppViewChooserSplitD:  "Markdown sin formato a la izquierda, vista previa a la derecha.",
+		AppViewChooserEditor:  "Editor Markdown",
+		AppViewChooserEditorD: "Markdown a todo el ancho con tarjeta de nota de solo lectura arriba.",
+		AppViewChooserRich:    "Vista rica",
+		AppViewChooserRichD:   "Página tipográfica de solo lectura con gráficos de terminal.",
+		AppViewChooserRichH:   "Renderizado gráfico de página (protocolo Kitty)",
+		AppViewChooserRichB1:  "Tipografía proporcional para cuerpo y títulos",
+		AppViewChooserRichB2:  "Imágenes en línea, diagramas Mermaid y fórmulas LaTeX",
+		AppViewChooserRichB3:  "Vista de solo lectura con tarjeta de nota y minimapa",
+		AppViewChooserRichN:   "Vuelve a Vista mixta si tu terminal no soporta gráficos.",
+		AppViewChooserFoot:    "Puedes cambiarla cuando quieras: Space p / Space r / Space V, o 'Elegir vista por defecto' en la paleta.",
+		AppViewChooserHints:   "1-4 elegir · ↑↓←→ mover · Enter confirmar · Esc dejar Dividida",
+		AppViewChooserPal:     "Elegir vista por defecto…",
+		AppViewChooserPalLong: "Abre el selector de vista por defecto para elegir Vista mixta, Dividida, Editor Markdown o Vista rica al iniciar.",
+		AppViewChooserErr:     "No se pudo guardar default_view: %s",
 		AppRichTmuxOff:        "La vista rica necesita passthrough en tmux: ejecuta tmux set -g allow-passthrough on y vuelve a abrir la terminal",
 		AppRichNoOutput:       "La vista rica no está disponible: el programa no tiene salida de imágenes",
 		AppRichNarrow:         "La vista rica necesita al menos %d columnas; este panel tiene %d",

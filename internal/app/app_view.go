@@ -26,6 +26,10 @@ func (m Model) View() string {
 			Foreground(m.theme.Yellow).
 			Render(i18n.T(i18n.AppTooSmall, m.width, m.height, MinTermWidth, MinTermHeight))
 	}
+	if m.viewChooser != nil {
+		m.syncCursor(Layout{})
+		return m.viewChooser.view(&m)
+	}
 
 	var screen string
 	var l Layout

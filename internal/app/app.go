@@ -109,28 +109,30 @@ type Model struct {
 	syncOpen       bool               // the sync this window started by opening the vault, see syncOnOpen
 	// The rich reading view (richview.go): its tiles, faces, the output that
 	// carries them, and the font paths and cell size it uses.
-	rich           *rich.View
-	richFonts      *rich.Fonts
-	richEngines    *engines.Engines // maths and diagrams, caches kept across rebuilds
-	richZoomBack   *rich.Page       // the page a diagram zoom will return to, nil when not zoomed
-	richZoomTop    int              // the page row the reader was on when the zoom opened
-	richHint       string           // why the rich view cannot open here, when the reason is specific
-	richNotice     string           // last rich-view refusal, so the statusline makes room to show it
-	richSender     rich.Sender
-	minimap        bool
-	agentActivity  bool
-	editorCard     bool
-	editorCardHits []preview.Hit
-	defaultView    string
-	richFontBody   string
-	richFontMono   string
-	richCellW      int
-	richCellH      int
-	richDrag       int    // row where a mouse selection started, -1 when idle
-	tutorCSeen     string // the lesson whose look-only state was already caught up, see tutorCCaughtUp
-	treeGen        uint64 // bumps on every applyTree, see workspaceScannedMsg
-	scanning       bool   // a workspace scan is in flight, see CheckWorkspaceMsg
-	leavingEditor  bool   // the folder editor's batch was asked for on leaving, see settleEditor
+	rich              *rich.View
+	richFonts         *rich.Fonts
+	richEngines       *engines.Engines // maths and diagrams, caches kept across rebuilds
+	richZoomBack      *rich.Page       // the page a diagram zoom will return to, nil when not zoomed
+	richZoomTop       int              // the page row the reader was on when the zoom opened
+	richHint          string           // why the rich view cannot open here, when the reason is specific
+	richNotice        string           // last rich-view refusal, so the statusline makes room to show it
+	richSender        rich.Sender
+	minimap           bool
+	agentActivity     bool
+	editorCard        bool
+	editorCardHits    []preview.Hit
+	defaultView       string
+	chooseViewPending bool
+	viewChooser       *viewChooser
+	richFontBody      string
+	richFontMono      string
+	richCellW         int
+	richCellH         int
+	richDrag          int    // row where a mouse selection started, -1 when idle
+	tutorCSeen        string // the lesson whose look-only state was already caught up, see tutorCCaughtUp
+	treeGen           uint64 // bumps on every applyTree, see workspaceScannedMsg
+	scanning          bool   // a workspace scan is in flight, see CheckWorkspaceMsg
+	leavingEditor     bool   // the folder editor's batch was asked for on leaving, see settleEditor
 
 	toast    string
 	toastSeq int

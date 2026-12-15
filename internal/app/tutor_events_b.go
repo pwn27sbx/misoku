@@ -234,7 +234,11 @@ func (m *Model) tutorBPaletteRun(e *paletteEntry) {
 	if e == nil || e.run == nil {
 		return
 	}
-	name := strings.TrimPrefix(strings.Fields(e.key + " ")[0], ":")
+	fields := strings.Fields(e.key)
+	if len(fields) == 0 {
+		return
+	}
+	name := strings.TrimPrefix(fields[0], ":")
 	// A keymap entry's key is a shortcut, not a command: only the ex
 	// commands the palette runs have a name to report.
 	if name == "" || strings.ContainsAny(name, " ?<") {
