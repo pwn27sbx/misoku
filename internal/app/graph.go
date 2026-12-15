@@ -164,16 +164,19 @@ func (m *Model) applyLinkIndex(msg linkIndexedMsg) {
 	}
 }
 
-// applyStatuses hands the note statuses of the index in use to the explorer
-// and the home screen, which draw them in place of the note icons. Before
-// the first build there are none.
+// applyStatuses hands the note statuses and task progress of the index in use
+// to the explorer and the home screen. Before the first build there are none.
 func (m *Model) applyStatuses() {
 	var statuses map[string]core.NoteStatus
+	var progress map[string]core.Progress
 	if m.index.idx != nil {
 		statuses = m.index.idx.Statuses()
+		progress = m.index.idx.Progresses()
 	}
 	m.sidebar.SetStatuses(statuses)
+	m.sidebar.SetProgress(progress)
 	m.dashboard.SetStatuses(statuses)
+	m.dashboard.SetProgress(progress)
 	m.tutorCStatusGlyphs(statuses)
 }
 

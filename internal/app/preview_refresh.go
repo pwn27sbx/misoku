@@ -80,8 +80,13 @@ func (m *Model) flushPreview() {
 // syncPreview recompiles the preview, and the live graphs' links of the
 // edited note, from the editor's text.
 func (m *Model) syncPreview() {
-	m.preview.SetContent(m.content.Value())
-	m.tutorBRendered(m.content.Value())
+	text := m.content.Value()
+	m.preview.SetContent(text)
+	if b := m.activeBuffer(); m.index.idx != nil && b != nil && !b.draft() {
+		m.index.idx.SetContent(b.id, text)
+		m.applyStatuses()
+	}
+	m.tutorBRendered(text)
 	m.pv.compiles++
 	m.refreshRich()
 	if m.bufferIndex(graphID) >= 0 {

@@ -58,6 +58,7 @@ type Model struct {
 	activeID    string
 	modified    map[string]bool
 	statuses    map[string]core.NoteStatus // drawn in place of a note's icon
+	progress    map[string]core.Progress   // task progress drawn on the right
 	keys        keymap.Map
 	accordion   bool
 	width       int
@@ -119,6 +120,12 @@ func (m *Model) SetModified(ids map[string]bool) {
 // map, keep the plain icon.
 func (m *Model) SetStatuses(statuses map[string]core.NoteStatus) {
 	m.statuses = statuses
+}
+
+// SetProgress sets the task progress of each note, by ID, drawn on the right
+// of the row when Total > 0.
+func (m *Model) SetProgress(progress map[string]core.Progress) {
+	m.progress = progress
 }
 
 // StatusGlyph is the glyph and theme colour that stand for status s: ●

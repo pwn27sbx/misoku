@@ -266,11 +266,39 @@ func (m Model) renderItem(item TreeItem, selected bool) string {
 	b.WriteString(base.Foreground(th.GreyFg).Render(arrow))
 	b.WriteString(iconStyle.Render(icon))
 
-	right := ""
+	dirtySeg := ""
 	if m.modified[item.Page.ID] {
-		right = base.Foreground(th.Yellow).Render(" ● ")
+		dirtySeg = base.Foreground(th.Yellow).Render(" ● ")
 	}
-	used := lipgloss.Width(b.String()) + lipgloss.Width(right)
+	leftW := lipgloss.Width(b.String())
+	progSeg := ""
+	if !item.Page.IsFolder {
+		if prog := m.progress[item.Page.ID]; prog.Total > 0 {
+			tail := dirtySeg
+			if tail == "" {
+				tail = base.Render(" ")
+			}
+			tailW := lipgloss.Width(tail)
+			const minNameCols = 8
+			if m.width >= 28 {
+				cand := base.Render(" ") + ui.ProgressBarOn(prog.Done, prog.Total, 4, th, rowBg)
+				if m.width-leftW-lipgloss.Width(cand)-tailW >= minNameCols {
+					progSeg = cand
+				}
+			}
+			if progSeg == "" {
+				cand := base.Render(" ") + ui.ProgressBarOn(prog.Done, prog.Total, 0, th, rowBg)
+				if m.width-leftW-lipgloss.Width(cand)-tailW >= minNameCols {
+					progSeg = cand
+				}
+			}
+		}
+	}
+	right := progSeg + dirtySeg
+	if progSeg != "" && dirtySeg == "" {
+		right += base.Render(" ")
+	}
+	used := leftW + lipgloss.Width(right)
 
 	if m.renaming && selected {
 		m.renameInput.Width = max(m.width-used-2, 1)

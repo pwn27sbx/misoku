@@ -86,6 +86,7 @@ type Model struct {
 	menuItems   []MenuItem
 	recentPages []core.Page
 	statuses    map[string]core.NoteStatus // drawn in place of a recent note's icon
+	progress    map[string]core.Progress   // task progress drawn in the sub area
 	projects    []core.Page
 	totalNotes  int
 	workspace   string
@@ -249,6 +250,10 @@ func (m Model) Projects() []core.Page { return m.projects }
 // clears them.
 func (m *Model) SetStatuses(statuses map[string]core.NoteStatus) { m.statuses = statuses }
 
+// SetProgress sets the task progress of each note, by ID; a recent note with
+// tasks shows its bar and counts in the sub area. A nil map clears them.
+func (m *Model) SetProgress(progress map[string]core.Progress) { m.progress = progress }
+
 // RecentPages returns the notes listed under "RECENT", newest first.
 func (m Model) RecentPages() []core.Page { return m.recentPages }
 
@@ -323,17 +328,28 @@ func (m Model) lines() []dashLine {
 	add(center(lipgloss.NewStyle().Foreground(th.GreyFg2).Render(i18n.T(i18n.DashTagline))), -1)
 	add("", -1)
 
-	button := func(idx int, icon, label, sub, key string, iconColor lipgloss.Color) string {
+	button := func(idx int, icon, label, sub, key string, iconColor lipgloss.Color, prog core.Progress) string {
 		selected := idx == m.cursor
 		bg := plain
+		var rowBg lipgloss.Color
 		fg := th.Fg
 		if selected {
-			bg = lipgloss.NewStyle().Background(th.OneBg)
+			rowBg = th.OneBg
+			bg = lipgloss.NewStyle().Background(rowBg)
 			fg = th.Blue
 		}
 		left := bg.Foreground(iconColor).Render("  "+icon+"  ") + bg.Foreground(fg).Bold(selected).Render(label)
 		if sub != "" {
 			left += bg.Foreground(th.GreyFg).Render("  " + sub)
+		}
+		if prog.Total > 0 {
+			bar := ui.ProgressBarOn(prog.Done, prog.Total, 4, th, rowBg)
+			if lipgloss.Width(left)+2+lipgloss.Width(bar)+lipgloss.Width(key)+3 > blockWidth {
+				bar = ui.ProgressBarOn(prog.Done, prog.Total, 0, th, rowBg)
+			}
+			if lipgloss.Width(left)+2+lipgloss.Width(bar)+lipgloss.Width(key)+3 <= blockWidth {
+				left += bg.Render("  ") + bar
+			}
 		}
 		right := bg.Foreground(th.GreyFg2).Render(key + "  ")
 		gap := blockWidth - lipgloss.Width(left) - lipgloss.Width(right)
@@ -347,7 +363,7 @@ func (m Model) lines() []dashLine {
 	}
 
 	for i, it := range m.menuItems {
-		add(button(i, it.Icon, it.label(), "", it.Key, th.Blue), i)
+		add(button(i, it.Icon, it.label(), "", it.Key, th.Blue, core.Progress{}), i)
 	}
 
 	if len(m.recentPages) > 0 {
@@ -356,7 +372,7 @@ func (m Model) lines() []dashLine {
 		for i, p := range m.recentPages {
 			sub := ""
 			if dir := path.Dir(p.ID); dir != "." {
-				sub = ui.Truncate(dir, 18)
+				sub = ui.Truncate(dir, 14)
 			}
 			idx := len(m.menuItems) + i
 			icon, color := "", th.NordBlue
@@ -364,7 +380,12 @@ func (m Model) lines() []dashLine {
 				// Same cells as the note icon, so the labels stay aligned.
 				icon, color = glyph+strings.Repeat(" ", max(lipgloss.Width(icon)-lipgloss.Width(glyph), 0)), c
 			}
-			add(button(idx, icon, ui.Truncate(p.Title+".md", 26), sub, fmt.Sprint(i+1), color), idx)
+			prog := m.progress[p.ID]
+			maxTitle := 26
+			if prog.Total > 0 {
+				maxTitle = 22
+			}
+			add(button(idx, icon, ui.Truncate(p.Title+".md", maxTitle), sub, fmt.Sprint(i+1), color, prog), idx)
 		}
 	}
 
@@ -374,7 +395,7 @@ func (m Model) lines() []dashLine {
 		for i, p := range m.projects {
 			idx := len(m.menuItems) + len(m.recentPages) + i
 			key := fmt.Sprint(len(m.recentPages) + i + 1)
-			add(button(idx, "󰉋", ui.Truncate(p.Title, 30), "", key, th.Yellow), idx)
+			add(button(idx, "󰉋", ui.Truncate(p.Title, 30), "", key, th.Yellow, core.Progress{}), idx)
 		}
 	}
 

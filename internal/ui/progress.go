@@ -13,6 +13,12 @@ import (
 // complete = theme Green, partial = theme Blue, none done = theme MutedFg.
 // Returns "" when total <= 0 so notes without tasks stay quiet.
 func ProgressBar(done, total, width int, th theme.Theme) string {
+	return ProgressBarOn(done, total, width, th, "")
+}
+
+// ProgressBarOn renders ProgressBar on a specific cell background (empty keeps
+// the terminal's background, safe for transparent themes).
+func ProgressBarOn(done, total, width int, th theme.Theme, bg lipgloss.Color) string {
 	if total <= 0 {
 		return ""
 	}
@@ -29,7 +35,11 @@ func ProgressBar(done, total, width int, th theme.Theme) string {
 	case done > 0:
 		color = th.Blue
 	}
-	numStyle := lipgloss.NewStyle().Foreground(color)
+	base := lipgloss.NewStyle()
+	if bg != "" {
+		base = base.Background(bg)
+	}
+	numStyle := base.Foreground(color)
 	label := fmt.Sprintf("%d/%d", done, total)
 	if width <= 0 {
 		return numStyle.Render(label)
@@ -48,9 +58,9 @@ func ProgressBar(done, total, width int, th theme.Theme) string {
 		b.WriteString(numStyle.Render(strings.Repeat("▰", filled)))
 	}
 	if empty > 0 {
-		b.WriteString(lipgloss.NewStyle().Foreground(th.MutedFg).Render(strings.Repeat("▱", empty)))
+		b.WriteString(base.Foreground(th.MutedFg).Render(strings.Repeat("▱", empty)))
 	}
-	b.WriteByte(' ')
+	b.WriteString(base.Render(" "))
 	b.WriteString(numStyle.Render(label))
 	return b.String()
 }
