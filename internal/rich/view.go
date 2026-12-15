@@ -44,6 +44,7 @@ type View struct {
 	searchAt int
 	selA     int
 	selB     int
+	minimap  bool
 }
 
 type tile struct {
@@ -61,7 +62,7 @@ const (
 // NewView makes an empty view for a pane of w×h cells.
 func NewView(w, h int, fonts *Fonts, pal Palette, sender Sender) *View {
 	return &View{Fonts: fonts, Palette: pal, Sender: sender, W: max(w, 1), H: max(h, 1),
-		tiles: map[int]*tile{}, searchAt: -1, selA: -1, selB: -1}
+		tiles: map[int]*tile{}, searchAt: -1, selA: -1, selB: -1, minimap: true}
 }
 
 // SetSize changes the pane size; tiles no longer matching the grid are
@@ -231,6 +232,14 @@ func (v *View) View() string {
 	if v.Page == nil {
 		return strings.Join(lines, "\n")
 	}
+	strip := v.MinimapColumn()
+	rowW := v.W
+	if len(strip) == v.H {
+		rowW = max(v.W-1, 1)
+		for i := range lines {
+			lines[i] = strings.Repeat(" ", rowW)
+		}
+	}
 	for first, t := range v.tiles {
 		if first > v.scroll+v.H || first+t.rows <= v.scroll {
 			continue
@@ -241,7 +250,12 @@ func (v *View) View() string {
 			if screenRow < 0 || screenRow >= v.H || k >= len(ph) {
 				continue
 			}
-			lines[screenRow] = padCells(ph[k], t.cols, v.W)
+			lines[screenRow] = padCells(ph[k], t.cols, rowW)
+		}
+	}
+	if len(strip) == v.H {
+		for i := range lines {
+			lines[i] += strip[i]
 		}
 	}
 	return strings.Join(lines, "\n")

@@ -49,6 +49,14 @@ type Config struct {
 	// inserts, a path relative to the vault. Empty means
 	// DefaultTemplatesDir; see VaultFolder for what is refused.
 	TemplatesDir string `json:"templates_dir,omitempty"`
+	// Minimap toggles the 1-column heading minimap in the preview and rich
+	// view right margin. Nil defaults to true (on).
+	Minimap *bool `json:"minimap,omitempty"`
+}
+
+// MinimapEnabled reports whether the heading minimap is enabled (on by default).
+func (c Config) MinimapEnabled() bool {
+	return c.Minimap == nil || *c.Minimap
 }
 
 // DefaultDailyDir is the daily notes' folder when daily_dir is not set in

@@ -51,6 +51,8 @@ type Model struct {
 	display Display // the last compile, cut by source line
 
 	blocks   []Block
+	headings []minimapHeading
+	minimap  bool
 	hover    int  // block under the mouse, -1 if none
 	drag     int  // block being dragged, -1 if none
 	dropLine int  // document line the dragged block would move to
@@ -110,6 +112,7 @@ func New(th theme.Theme) Model {
 		look:     DefaultLook(),
 		viewport: vp,
 		title:    "Untitled",
+		minimap:  true,
 		hover:    -1,
 		drag:     -1,
 		dropRow:  -1,
@@ -271,6 +274,7 @@ func (m *Model) recompile() {
 		m.drag, m.dropRow = -1, -1
 	}
 	m.viewport.SetContent(compiled)
+	m.collectMinimapHeadings()
 }
 
 // ShiftCalendars moves every calendar by delta months; today jumps to the
@@ -428,6 +432,7 @@ func (m Model) View() string {
 			lines[i] = pad + l
 		}
 		m.decorate(lines)
+		m.drawMinimap(lines)
 		body = strings.Join(lines, "\n")
 	}
 	if m.dimmed {

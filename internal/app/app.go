@@ -117,6 +117,7 @@ type Model struct {
 	richHint      string           // why the rich view cannot open here, when the reason is specific
 	richNotice    string           // last rich-view refusal, so the statusline makes room to show it
 	richSender    rich.Sender
+	minimap       bool
 	richFontBody  string
 	richFontMono  string
 	richCellW     int
@@ -262,6 +263,14 @@ func WithImageSender(s rich.Sender) Option {
 	return func(m *Model) { m.richSender = s }
 }
 
+// WithMinimap turns the 1-column heading minimap in preview and rich view on or off.
+func WithMinimap(on bool) Option {
+	return func(m *Model) {
+		m.minimap = on
+		m.preview.SetMinimap(on)
+	}
+}
+
 // WithRichHint replaces the generic "unavailable" message with a specific
 // reason (tmux without passthrough, for one).
 func WithRichHint(msg string) Option {
@@ -327,6 +336,7 @@ func New(store *core.Store, opts ...Option) Model {
 		sidebar:     sidebar.New(th),
 		content:     content.New(th),
 		preview:     preview.New(th),
+		minimap:     true,
 		graph:       graph.New(th),
 		globalGraph: globalgraph.New(th),
 		execProcess: tea.ExecProcess,

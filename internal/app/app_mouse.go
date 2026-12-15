@@ -140,6 +140,9 @@ func (m *Model) handleMouse(msg tea.MouseMsg) tea.Cmd {
 			break // a padding row holds nothing to click; the press only focuses
 		}
 		local.Y = noteY
+		if msg.Button == tea.MouseButtonLeft && msg.Action == tea.MouseActionPress && m.preview.ClickMinimap(local.X, local.Y) {
+			break
+		}
 		hit, hasHit := m.preview.HitAt(local.X, local.Y)
 		m.preview, cmd = m.preview.Update(local)
 		m.tutorBPreviewClick(hit, hasHit)

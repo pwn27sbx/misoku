@@ -135,7 +135,11 @@ func (m *Model) refreshRich() {
 	if m.richEngines == nil || m.richEngines.Palette() != pal {
 		m.richEngines = engines.New(m.richFonts, pal)
 	}
-	page := m.richEngines.PageWith(doc, l.EditorW, images, func(o *rich.LayoutOptions) {
+	pageW := l.EditorW
+	if m.minimap && l.EditorW >= 40 {
+		pageW = l.EditorW - 1
+	}
+	page := m.richEngines.PageWith(doc, pageW, images, func(o *rich.LayoutOptions) {
 		o.LinkMeta = m.richLinkMeta(b.id)
 		o.Card = m.buildRichCard(b.id, text, m.noteUpdatedAt(b.id))
 	})
@@ -149,6 +153,7 @@ func (m *Model) refreshRich() {
 		m.rich = rich.NewView(l.EditorW, l.BodyH, m.richFonts, pal, m.richSender)
 	}
 	m.rich.Palette = pal
+	m.rich.SetMinimap(m.minimap)
 	m.rich.SetSize(l.EditorW, l.BodyH)
 	m.rich.SetPage(page)
 	if line > 0 {
@@ -233,6 +238,12 @@ func (m *Model) richKey(msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		if t.Button == tea.MouseButtonLeft {
+			l := m.layout()
+			localX := t.X - l.EditorX
+			localY := t.Y - l.BodyY - l.PadY
+			if t.Action == tea.MouseActionPress && m.rich.ClickMinimap(localX, localY) {
+				return nil, true
+			}
 			if t.Action == tea.MouseActionRelease && m.richDrag >= 0 {
 				defer func() { m.richDrag = -1 }()
 			}
