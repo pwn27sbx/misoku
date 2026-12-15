@@ -31,8 +31,9 @@ func runMCPWithIO(args []string, cfg config.Config, cfgErr error, cfgPath string
 	fs.SetOutput(stderr)
 	dirFlag := fs.String("dir", "", "Path to the Misoku notes folder")
 	readOnly := fs.Bool("read-only", false, "Expose only read tools and resources")
+	noActivity := fs.Bool("no-activity", false, "Disable agent activity heartbeat file")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: misoku mcp [--dir <folder>] [--read-only]")
+		fmt.Fprintln(stderr, "Usage: misoku mcp [--dir <folder>] [--read-only] [--no-activity]")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -68,19 +69,21 @@ func runMCPWithIO(args []string, cfg config.Config, cfgErr error, cfgPath string
 		return 1
 	}
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	srv, err := mcpserver.New(mcpserver.Options{
-		Store:    store,
-		Version:  version,
-		ReadOnly: *readOnly,
-		Render:   mcpRenderFunc(store, cfg.Theme),
+		Store:       store,
+		Version:     version,
+		ReadOnly:    *readOnly,
+		Render:      mcpRenderFunc(store, cfg.Theme),
+		NoActivity:  *noActivity || !cfg.AgentActivityEnabled(),
+		ActivityCtx: ctx,
 	})
 	if err != nil {
 		fmt.Fprintf(stderr, "misoku mcp: %v\n", err)
 		return 1
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	if err := serve(ctx, srv); err != nil && !errors.Is(err, context.Canceled) {
 		fmt.Fprintf(stderr, "misoku mcp: %v\n", err)

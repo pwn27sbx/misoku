@@ -49,6 +49,14 @@ type Options struct {
 	Render   RenderFunc
 	// HasTrash reports whether the OS Trash is available; defaults to core.HasTrash.
 	HasTrash func() bool
+	// NoActivity disables writing the per-process agent activity heartbeat file.
+	NoActivity bool
+	// ActivityDir overrides the cache directory where activity JSON files are
+	// written (defaults to core.AgentActivityDir). Never inside the vault.
+	ActivityDir string
+	// ActivityCtx cancels the periodic 10 s heartbeat and removes the activity
+	// file on clean shutdown.
+	ActivityCtx context.Context
 }
 
 type server struct {
@@ -91,6 +99,11 @@ func New(opts Options) (*mcp.Server, error) {
 		s.registerWriteTools(srv)
 	}
 	s.registerResources(srv)
+	if !opts.NoActivity {
+		if tracker := newActivityTracker(opts.ActivityDir, opts.Store.Root()); tracker != nil {
+			srv.AddReceivingMiddleware(tracker.middleware(opts.ActivityCtx))
+		}
+	}
 	return srv, nil
 }
 

@@ -154,6 +154,7 @@ const (
 	SidebarEditTitle        Key = "sidebar.edit.title"
 	SidebarEditHint         Key = "sidebar.edit.hint"
 	SidebarEditEmpty        Key = "sidebar.edit.empty"
+	SidebarAgentConnected   Key = "sidebar.agent.connected"
 	SidebarNamePlaceholder  Key = "sidebar.name_placeholder"
 )
 
@@ -672,12 +673,14 @@ func init() {
 		PreviewImageRemote:              "remote image",
 		PreviewImageNoFolder:            "unknown folder",
 
-		SidebarFindNote:        "Find note",
-		SidebarEmpty:           "Empty workspace — press n",
-		SidebarEditTitle:       "EDIT",
-		SidebarEditHint:        "= apply · esc leave",
-		SidebarEditEmpty:       "Empty — o adds a line",
-		SidebarNamePlaceholder: "name",
+		SidebarFindNote:               "Find note",
+		SidebarEmpty:                  "Empty workspace — press n",
+		SidebarEditTitle:              "EDIT",
+		SidebarEditHint:               "= apply · esc leave",
+		SidebarEditEmpty:              "Empty — o adds a line",
+		SidebarAgentConnected + one:   "%d agent connected",
+		SidebarAgentConnected + other: "%d agents connected",
+		SidebarNamePlaceholder:        "name",
 	})
 	register(ES, map[Key]string{
 		KeymapMoreGroup:        "más",
@@ -814,11 +817,13 @@ func init() {
 		PreviewImageRemote:              "imagen remota",
 		PreviewImageNoFolder:            "carpeta desconocida",
 
-		SidebarFindNote:        "Buscar nota",
-		SidebarEmpty:           "Vault vacío — pulsa n",
-		SidebarEditTitle:       "EDITAR",
-		SidebarEditHint:        "= aplicar · esc salir",
-		SidebarEditEmpty:       "Vacía — o añade una línea",
-		SidebarNamePlaceholder: "nombre",
+		SidebarFindNote:               "Buscar nota",
+		SidebarEmpty:                  "Vault vacío — pulsa n",
+		SidebarEditTitle:              "EDITAR",
+		SidebarEditHint:               "= aplicar · esc salir",
+		SidebarEditEmpty:              "Vacía — o añade una línea",
+		SidebarAgentConnected + one:   "%d agente conectado",
+		SidebarAgentConnected + other: "%d agentes conectados",
+		SidebarNamePlaceholder:        "nombre",
 	})
 }

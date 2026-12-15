@@ -82,6 +82,7 @@ type workspaceScannedMsg struct {
 	treeGen    uint64 // m.treeGen when the scan was sent
 	pages      []core.Page
 	notes      []scannedNote
+	agents     core.AgentSummary
 }
 
 // scannedNote is one open note as a scan found it on disk.
@@ -103,7 +104,7 @@ func (m *Model) startWorkspaceScan() tea.Cmd {
 		return nil
 	}
 	m.scanning = true
-	store, gen := m.store, m.treeGen
+	store, gen, showAgents := m.store, m.treeGen, m.agentActivity
 	var notes []scannedNote
 	for _, b := range m.buffers {
 		if b.draft() || b.isGraph() {
@@ -124,6 +125,11 @@ func (m *Model) startWorkspaceScan() tea.Cmd {
 		}
 		msg.notes = notes
 		msg.pages = store.List()
+		if showAgents {
+			if dir, err := core.AgentActivityDir(); err == nil {
+				msg.agents = core.ReadAgentActivity(dir, store.Root(), time.Now())
+			}
+		}
 		return msg
 	}
 }
@@ -145,6 +151,11 @@ func (m *Model) applyWorkspaceScan(msg workspaceScannedMsg) {
 		m.applyScannedNote(n.b, n.gone, n.content, n.read)
 	}
 	m.refreshModified()
+	if m.agentActivity {
+		m.sidebar.SetAgents(msg.agents)
+	} else {
+		m.sidebar.SetAgents(core.AgentSummary{})
+	}
 	if msg.treeGen == m.treeGen {
 		m.applyScannedTree(msg.pages)
 	}

@@ -60,6 +60,7 @@ type Model struct {
 	modified    map[string]bool
 	statuses    map[string]core.NoteStatus // drawn in place of a note's icon
 	progress    map[string]core.Progress   // task progress drawn on the right
+	agents      core.AgentSummary          // connected MCP agents + recent edits
 	keys        keymap.Map
 	accordion   bool
 	width       int
@@ -129,6 +130,38 @@ func (m *Model) SetProgress(progress map[string]core.Progress) {
 	m.progress = progress
 }
 
+// SetAgents updates the connected MCP agents and recent actions shown in the
+// sidebar footer (hidden when Connected == 0).
+func (m *Model) SetAgents(a core.AgentSummary) {
+	m.agents = a
+}
+
+// AgentActionAt returns the note ID of the clickable agent-activity footer row
+// at sidebar-relative row y, if any.
+func (m Model) AgentActionAt(y int) (string, bool) {
+	fh := m.agentFooterHeight()
+	if fh == 0 || len(m.agents.Actions) == 0 {
+		return "", false
+	}
+	// Footer starts at m.height - fh:
+	// +0 divider, +1 "● N agent connected", +2 client name, +3.. actions.
+	actionsStart := m.height - fh + 3
+	idx := y - actionsStart
+	if idx < 0 || idx >= len(m.agents.Actions) {
+		return "", false
+	}
+	return m.agents.Actions[idx].NoteID, true
+}
+
+func (m Model) agentFooterHeight() int {
+	if m.agents.Connected <= 0 || m.height < 10 {
+		return 0
+	}
+	// 1 divider + 1 status line + 1 client line + up to 5 actions.
+	maxActions := min(len(m.agents.Actions), max(m.height-treeTop-6, 0))
+	return 3 + maxActions
+}
+
 // StatusGlyph is the glyph and theme colour that stand for status s: ●
 // active (blue), ◐ on hold (yellow), ✓ completed (green), ✗ dropped
 // (muted). ok is false for StatusNone or an unknown status, which keep the
@@ -184,7 +217,7 @@ func (m *Model) clampCursor() {
 	m.cursor = max(0, min(m.cursor, n-1))
 }
 
-func (m Model) treeHeight() int { return max(m.height-treeTop, 1) }
+func (m Model) treeHeight() int { return max(m.height-treeTop-m.agentFooterHeight(), 1) }
 
 // ensureVisible scrolls so the cursor row is on screen.
 func (m *Model) ensureVisible() {

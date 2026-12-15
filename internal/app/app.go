@@ -118,6 +118,7 @@ type Model struct {
 	richNotice    string           // last rich-view refusal, so the statusline makes room to show it
 	richSender    rich.Sender
 	minimap       bool
+	agentActivity bool
 	richFontBody  string
 	richFontMono  string
 	richCellW     int
@@ -271,6 +272,11 @@ func WithMinimap(on bool) Option {
 	}
 }
 
+// WithAgentActivity turns the sidebar MCP agent activity panel on or off.
+func WithAgentActivity(on bool) Option {
+	return func(m *Model) { m.agentActivity = on }
+}
+
 // WithRichHint replaces the generic "unavailable" message with a specific
 // reason (tmux without passthrough, for one).
 func WithRichHint(msg string) Option {
@@ -324,22 +330,23 @@ func New(store *core.Store, opts ...Option) Model {
 	th := theme.DefaultTheme()
 
 	m := Model{
-		store:       store,
-		theme:       th,
-		baseTheme:   th,
-		keys:        defaultKeys(),
-		focus:       focusSidebar,
-		viewMode:    viewModeDashboard,
-		richDrag:    -1,
-		sidebarOpen: true,
-		dashboard:   dashboard.New(th),
-		sidebar:     sidebar.New(th),
-		content:     content.New(th),
-		preview:     preview.New(th),
-		minimap:     true,
-		graph:       graph.New(th),
-		globalGraph: globalgraph.New(th),
-		execProcess: tea.ExecProcess,
+		store:         store,
+		theme:         th,
+		baseTheme:     th,
+		keys:          defaultKeys(),
+		focus:         focusSidebar,
+		viewMode:      viewModeDashboard,
+		richDrag:      -1,
+		sidebarOpen:   true,
+		dashboard:     dashboard.New(th),
+		sidebar:       sidebar.New(th),
+		content:       content.New(th),
+		preview:       preview.New(th),
+		minimap:       true,
+		agentActivity: true,
+		graph:         graph.New(th),
+		globalGraph:   globalgraph.New(th),
+		execProcess:   tea.ExecProcess,
 		// Before the options: what they say (a broken shortcut in the
 		// config) is kept for `:messages` too.
 		messages: make([]sentMessage, 0, maxMessages),

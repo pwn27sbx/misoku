@@ -118,6 +118,12 @@ func (m *Model) handleMouse(msg tea.MouseMsg) tea.Cmd {
 	var cmd tea.Cmd
 	switch target {
 	case focusSidebar:
+		if msg.Button == tea.MouseButtonLeft && msg.Action == tea.MouseActionPress {
+			if noteID, ok := m.sidebar.AgentActionAt(local.Y); ok {
+				cmd = m.openFile(noteID)
+				break
+			}
+		}
 		m.sidebar, cmd = m.sidebar.Update(local)
 		cmd = m.chooseFromOverlay(cmd)
 	case focusEditor:

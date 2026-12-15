@@ -52,11 +52,20 @@ type Config struct {
 	// Minimap toggles the 1-column heading minimap in the preview and rich
 	// view right margin. Nil defaults to true (on).
 	Minimap *bool `json:"minimap,omitempty"`
+	// AgentActivity toggles the sidebar MCP agent activity footer. Nil defaults
+	// to true (on).
+	AgentActivity *bool `json:"agent_activity,omitempty"`
 }
 
 // MinimapEnabled reports whether the heading minimap is enabled (on by default).
 func (c Config) MinimapEnabled() bool {
 	return c.Minimap == nil || *c.Minimap
+}
+
+// AgentActivityEnabled reports whether the MCP agent activity panel is enabled
+// (on by default).
+func (c Config) AgentActivityEnabled() bool {
+	return c.AgentActivity == nil || *c.AgentActivity
 }
 
 // DefaultDailyDir is the daily notes' folder when daily_dir is not set in

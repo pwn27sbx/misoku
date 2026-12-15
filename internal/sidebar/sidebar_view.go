@@ -1,7 +1,10 @@
 package sidebar
 
 import (
+	"fmt"
+	"path"
 	"strings"
+	"time"
 
 	"github.com/pwn27sbx/misoku/internal/core"
 	"github.com/pwn27sbx/misoku/internal/i18n"
@@ -82,7 +85,63 @@ func (m Model) View() string {
 		}
 	}
 
+	if fh := m.agentFooterHeight(); fh > 0 {
+		body := ui.Fit(strings.Join(rows, "\n"), w, m.height-fh, bg)
+		return body + "\n" + m.renderAgentFooter(bg, fh)
+	}
 	return ui.Fit(strings.Join(rows, "\n"), w, m.height, bg)
+}
+
+func (m Model) renderAgentFooter(bg lipgloss.Style, fh int) string {
+	th, w := m.theme, m.width
+	var out []string
+	out = append(out, ui.FitLine(bg.Foreground(th.Line).Render(strings.Repeat("─", w)), w, bg))
+	hdr := bg.Foreground(th.Green).Render(" ● ") +
+		bg.Foreground(th.Fg).Bold(true).Render(ui.Truncate(i18n.N(i18n.SidebarAgentConnected, m.agents.Connected, m.agents.Connected), max(w-3, 1)))
+	out = append(out, ui.FitLine(hdr, w, bg))
+	clients := strings.Join(m.agents.Clients, ", ")
+	out = append(out, ui.FitLine(bg.Foreground(th.MutedFg).Render("   "+ui.Truncate(clients, max(w-4, 1))), w, bg))
+
+	maxActions := fh - 3
+	now := time.Now()
+	for i := 0; i < maxActions && i < len(m.agents.Actions); i++ {
+		a := m.agents.Actions[i]
+		opCol := th.Purple
+		switch a.Op {
+		case "create":
+			opCol = th.Green
+		case "rename", "move":
+			opCol = th.Yellow
+		case "delete":
+			opCol = th.Red
+		}
+		opStr := fmt.Sprintf("%-6s", a.Op)
+		age := shortAgentAge(now.Sub(a.Time))
+		left := bg.Render(" ") + bg.Foreground(opCol).Render(opStr) + bg.Render(" ")
+		right := bg.Foreground(th.GreyFg).Render(" " + age + " ")
+		avail := max(w-lipgloss.Width(left)-lipgloss.Width(right), 4)
+		name := ui.Truncate(path.Base(a.NoteID), avail)
+		row := left + bg.Foreground(th.Fg).Render(name)
+		if pad := w - lipgloss.Width(row) - lipgloss.Width(right); pad > 0 {
+			row += bg.Render(strings.Repeat(" ", pad))
+		}
+		out = append(out, ui.FitLine(row+right, w, bg))
+	}
+	return strings.Join(out, "\n")
+}
+
+func shortAgentAge(d time.Duration) string {
+	if d < 0 {
+		d = 0
+	}
+	switch {
+	case d < time.Minute:
+		return fmt.Sprintf("%ds", max(int(d.Seconds()), 1))
+	case d < time.Hour:
+		return fmt.Sprintf("%dm", int(d.Minutes()))
+	default:
+		return fmt.Sprintf("%dh", int(d.Hours()))
+	}
 }
 
 // editView draws the folder editor: the folder's path, how to apply or
@@ -270,6 +329,10 @@ func (m Model) renderItem(item TreeItem, selected bool) string {
 	if m.modified[item.Page.ID] {
 		dirtySeg = base.Foreground(th.Yellow).Render(" ● ")
 	}
+	pencilSeg := ""
+	if !item.Page.IsFolder && m.agents.ActiveNotes[item.Page.ID] {
+		pencilSeg = base.Foreground(th.Purple).Render(" 󰏫")
+	}
 	leftW := lipgloss.Width(b.String())
 	progSeg := ""
 	if !item.Page.IsFolder {
@@ -278,7 +341,7 @@ func (m Model) renderItem(item TreeItem, selected bool) string {
 			if tail == "" {
 				tail = base.Render(" ")
 			}
-			tailW := lipgloss.Width(tail)
+			tailW := lipgloss.Width(pencilSeg) + lipgloss.Width(tail)
 			const minNameCols = 8
 			if m.width >= 28 {
 				cand := base.Render(" ") + ui.ProgressBarOn(prog.Done, prog.Total, 4, th, rowBg)
@@ -294,8 +357,8 @@ func (m Model) renderItem(item TreeItem, selected bool) string {
 			}
 		}
 	}
-	right := progSeg + dirtySeg
-	if progSeg != "" && dirtySeg == "" {
+	right := pencilSeg + progSeg + dirtySeg
+	if (pencilSeg != "" || progSeg != "") && dirtySeg == "" {
 		right += base.Render(" ")
 	}
 	used := leftW + lipgloss.Width(right)
