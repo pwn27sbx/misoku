@@ -18,9 +18,16 @@ import (
 // typed so far (number) highlight their item and Enter picks it. A first
 // digit picking at once took "5" of "54" in a long repository list, and
 // the "4" fell through to the screen behind (issue #7).
+type menuGlyph struct {
+	text  string
+	color lipgloss.Color
+}
+
 type menuDialog struct {
 	title    string
 	items    []string
+	keys     []string    // optional single-letter shortcuts, checked after j/k/q/space
+	glyphs   []menuGlyph // optional coloured glyph before each item's text
 	onChoose func(m *Model, i int) tea.Cmd
 	// onCancel, when set, runs once the list closed without a pick.
 	onCancel func(m *Model) tea.Cmd
@@ -46,6 +53,14 @@ type menuDialog struct {
 // menu opens a list to pick one of items from.
 func (m *Model) menu(title string, items []string, onChoose func(*Model, int) tea.Cmd) {
 	m.menuBox = newMenu(title, items, onChoose)
+}
+
+// keyMenu opens a list with optional single-letter shortcuts and coloured glyphs.
+func (m *Model) keyMenu(title string, items, keys []string, glyphs []menuGlyph, onChoose func(*Model, int) tea.Cmd) {
+	d := newMenu(title, items, onChoose)
+	d.keys = keys
+	d.glyphs = glyphs
+	m.menuBox = d
 }
 
 // searchMenu opens a list that typing filters, like the theme picker's;
@@ -87,8 +102,15 @@ func (d *menuDialog) rows(m *Model) int {
 // for a notice in a few lines.
 func (d *menuDialog) width(m *Model) int {
 	w := 34
+	extra := 8
+	if len(d.glyphs) > 0 {
+		extra += 3
+	}
+	if len(d.keys) > 0 {
+		extra += 4
+	}
 	for _, it := range d.items {
-		w = max(w, lipgloss.Width(it)+8)
+		w = max(w, lipgloss.Width(it)+extra)
 	}
 	if d.notice != "" {
 		w = max(w, 64)
@@ -308,6 +330,14 @@ func (d *menuDialog) typed(m *Model, msg tea.KeyMsg, choose func(int) tea.Cmd) t
 		if len(d.shown) > 0 {
 			return choose(d.shown[d.sel])
 		}
+	default:
+		if len(d.keys) > 0 && !d.search && !d.filtering {
+			for _, idx := range d.shown {
+				if idx < len(d.keys) && d.keys[idx] != "" && d.keys[idx] == text {
+					return choose(idx)
+				}
+			}
+		}
 	}
 	return nil
 }
@@ -340,13 +370,32 @@ func (d *menuDialog) view(m *Model) (string, int, int) {
 			rows = append(rows, "")
 			continue
 		}
+		idx := d.shown[pos]
+		rowBg := th.PopupBg
 		st := bg.Foreground(th.Fg)
 		marker := "  "
 		if pos == d.sel {
-			st = lipgloss.NewStyle().Background(th.OneBg2).Foreground(th.Blue).Bold(true)
+			rowBg = th.OneBg2
+			st = lipgloss.NewStyle().Background(rowBg).Foreground(th.Blue).Bold(true)
 			marker = "▌ "
 		}
-		rows = append(rows, ui.FitLine(st.Render(marker+fmt.Sprintf("%d  ", pos+1)+d.items[d.shown[pos]]), inner, st))
+		rowBase := lipgloss.NewStyle().Background(rowBg)
+		left := st.Render(marker + fmt.Sprintf("%d  ", pos+1))
+		if idx < len(d.glyphs) && d.glyphs[idx].text != "" {
+			g := d.glyphs[idx]
+			left += rowBase.Foreground(g.color).Render(g.text + "  ")
+		}
+		left += st.Render(d.items[idx])
+		if idx < len(d.keys) && d.keys[idx] != "" {
+			keyColor := th.GreyFg
+			if pos == d.sel {
+				keyColor = th.Blue
+			}
+			right := rowBase.Foreground(keyColor).Render(d.keys[idx] + "  ")
+			gap := max(inner-ansi.StringWidth(left)-ansi.StringWidth(right), 1)
+			left += rowBase.Render(strings.Repeat(" ", gap)) + right
+		}
+		rows = append(rows, ui.FitLine(left, inner, rowBase))
 	}
 	hint := " ↑↓ Enter · Esc"
 	switch {
@@ -356,6 +405,16 @@ func (d *menuDialog) view(m *Model) (string, int, int) {
 		hint = i18n.T(i18n.AppMenuNumber, d.number)
 	case d.search:
 		hint = i18n.T(i18n.AppMenuSearchHint)
+	case len(d.keys) > 0:
+		var ks []string
+		for _, k := range d.keys {
+			if k != "" {
+				ks = append(ks, k)
+			}
+		}
+		if len(ks) > 0 {
+			hint = fmt.Sprintf(" ↑↓ 1-%d %s · Enter · Esc", len(d.items), strings.Join(ks, "/"))
+		}
 	}
 	rows = append(rows, bg.Foreground(th.GreyFg).Render(hint))
 	return panel(th, rows, inner), x, y

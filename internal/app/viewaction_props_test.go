@@ -10,22 +10,22 @@ import (
 // S7: clicking a property value in the preview, typing and Enter rewrites
 // that field only, as one change u undoes.
 func TestPropertyValueEditedFromPreview(t *testing.T) {
-	const note = "---\nTitle: Plan\nstatus: active\ntags: [go, tui]\n---\n# Body"
+	const note = "---\nTitle: Plan\nowner: alice\ntags: [go, tui]\n---\n# Body"
 	h := openWith(t, note)
-	h.clickText("active")
+	h.clickText("alice")
 	if v := h.view(); !strings.Contains(v, "Edit property") {
 		t.Fatalf("clicking a value should open the prompt:\n%s", v)
 	}
-	for range "active" {
+	for range "alice" {
 		h.key(tea.KeyBackspace)
 	}
-	h.keys("on hold")
+	h.keys("bob")
 	h.key(tea.KeyEnter)
-	want := "---\nTitle: Plan\nstatus: on hold\ntags: [go, tui]\n---\n# Body"
+	want := "---\nTitle: Plan\nowner: bob\ntags: [go, tui]\n---\n# Body"
 	if got := h.editor(); got != want {
-		t.Fatalf("only status should change:\n got %q\nwant %q", got, want)
+		t.Fatalf("only owner should change:\n got %q\nwant %q", got, want)
 	}
-	if !strings.Contains(h.view(), "on hold") {
+	if !strings.Contains(h.view(), "bob") {
 		t.Fatalf("the preview should show the new value:\n%s", h.view())
 	}
 

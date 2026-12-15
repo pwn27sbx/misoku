@@ -303,6 +303,25 @@ func (m *Model) setFrontMatter(key, value string) {
 	m.textarea.SetRowCol(row+delta, col)
 }
 
+// RemoveFrontMatter removes key from the note's front matter through
+// core.RemoveFrontMatterField and keeps the cursor on the same text. It is
+// one change that u undoes.
+func (m *Model) RemoveFrontMatter(key string) {
+	m.edit(func() { m.removeFrontMatter(key) })
+}
+
+func (m *Model) removeFrontMatter(key string) {
+	text := m.textarea.Value()
+	row, col := m.textarea.RowCol()
+	updated := core.RemoveFrontMatterField(text, key)
+	delta := strings.Count(updated, "\n") - strings.Count(text, "\n")
+	if end := core.ParseFrontMatter(text).EndLine; end >= 0 && row < end {
+		delta = 0
+	}
+	m.textarea.SetValue(updated)
+	m.textarea.SetRowCol(max(row+delta, 0), col)
+}
+
 // InsertText types text at the cursor (used for "Link to page"). Outside
 // INSERT it is one change that u undoes; inside, part of the session.
 func (m *Model) InsertText(s string) {

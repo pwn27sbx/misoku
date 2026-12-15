@@ -47,6 +47,7 @@ const (
 	PasteImage     = "paste_image"
 	ToggleCheckbox = "toggle_checkbox"
 	RemoveCheckbox = "remove_checkbox"
+	SetStatus      = "set_status"
 	NextLink       = "next_link"
 	PrevLink       = "prev_link"
 	Help           = "help"
@@ -137,6 +138,7 @@ var Actions = []Info{
 	{Action: PasteImage, Section: "general", Group: GroupNote, defaults: []string{"space i", "space o p"}},
 	{Action: ToggleCheckbox, Section: "general", Group: GroupNote, defaults: []string{"space o c"}},
 	{Action: RemoveCheckbox, Section: "general", Group: GroupNote, defaults: []string{"space o C"}},
+	{Action: SetStatus, Section: "general", Group: GroupNote, defaults: []string{"space o s"}},
 	{Action: NextLink, Section: "general", Group: GroupGo, defaults: []string{"space o ]"}},
 	{Action: PrevLink, Section: "general", Group: GroupGo, defaults: []string{"space o ["}},
 	{Action: Help, Section: "general", Group: GroupView, defaults: []string{"?", "space h", "space ?"}},

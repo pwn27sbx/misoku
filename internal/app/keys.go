@@ -32,7 +32,7 @@ var generalActions = []string{
 	keymap.NextPane, keymap.PrevPane, keymap.PaneLeft, keymap.PaneRight,
 	keymap.NextTab, keymap.PrevTab, keymap.GoBack, keymap.CloseTab, keymap.ReadingView, keymap.EditorView, keymap.RichView,
 	keymap.ExportPDF, keymap.Themes, keymap.Graph, keymap.GlobalGraph, keymap.Home, keymap.DailyNote, keymap.SyncNow, keymap.Help,
-	keymap.PasteImage, keymap.ToggleCheckbox, keymap.RemoveCheckbox, keymap.NextLink, keymap.PrevLink,
+	keymap.PasteImage, keymap.ToggleCheckbox, keymap.RemoveCheckbox, keymap.SetStatus, keymap.NextLink, keymap.PrevLink,
 }
 
 // globalActions also fire while typing (INSERT mode, renaming), but only
@@ -98,6 +98,8 @@ func (m *Model) runAction(action string) tea.Cmd {
 		return m.editCheckboxes(m.content.ToggleCheckboxes)
 	case keymap.RemoveCheckbox:
 		return m.editCheckboxes(m.content.RemoveCheckboxes)
+	case keymap.SetStatus:
+		return m.openStatusPicker()
 	case keymap.NextLink:
 		m.jumpLink(1)
 	case keymap.PrevLink:

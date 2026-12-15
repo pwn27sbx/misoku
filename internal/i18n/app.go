@@ -1648,6 +1648,16 @@ const (
 	AppFormNewQ          Key = "app.form.new_question"
 	AppFormNewQHint      Key = "app.form.new_question_hint"
 	AppEditProperty      Key = "app.edit_property"
+	AppStatusTitle       Key = "app.status.title"
+	AppStatusNone        Key = "app.status.none"
+	AppStatusActive      Key = "app.status.active"
+	AppStatusOnHold      Key = "app.status.on_hold"
+	AppStatusCompleted   Key = "app.status.completed"
+	AppStatusDropped     Key = "app.status.dropped"
+	AppStatusListRefused Key = "app.status.list_refused"
+	AppStatusUpdated     Key = "app.status.updated"
+	AppStatusCleared     Key = "app.status.cleared"
+	AppStatusChanged     Key = "app.status.changed_on_disk"
 	AppTlNew             Key = "app.tl.new"
 	AppTlNewHint         Key = "app.tl.new_hint"
 	AppTlDayLater        Key = "app.tl.day_later"
@@ -1711,6 +1721,16 @@ func init() {
 		AppFormNewQ:          "New question",
 		AppFormNewQHint:      "Next you'll pick its type (text, choice, rating…)",
 		AppEditProperty:      "Edit property",
+		AppStatusTitle:       "Set status",
+		AppStatusNone:        "None",
+		AppStatusActive:      "Active",
+		AppStatusOnHold:      "On hold",
+		AppStatusCompleted:   "Completed",
+		AppStatusDropped:     "Dropped",
+		AppStatusListRefused: "Status is a list in front matter; edit it in the note",
+		AppStatusUpdated:     "Status set to %s",
+		AppStatusCleared:     "Status cleared",
+		AppStatusChanged:     "Note changed on disk; status not written",
 		AppTlNew:             "New timeline item",
 		AppTlNewHint:         "Next you'll pick the start and end dates",
 		AppTlDayLater:        "Move 1 day later",
@@ -1772,6 +1792,16 @@ func init() {
 		AppFormNewQ:          "Pregunta nueva",
 		AppFormNewQHint:      "Luego elegirás su tipo (texto, opción, valoración…)",
 		AppEditProperty:      "Editar propiedad",
+		AppStatusTitle:       "Cambiar estado",
+		AppStatusNone:        "Ninguno",
+		AppStatusActive:      "Activo",
+		AppStatusOnHold:      "En pausa",
+		AppStatusCompleted:   "Completado",
+		AppStatusDropped:     "Descartado",
+		AppStatusListRefused: "El estado es una lista en el front matter; edítalo en la nota",
+		AppStatusUpdated:     "Estado: %s",
+		AppStatusCleared:     "Estado quitado",
+		AppStatusChanged:     "La nota cambió en disco; no se escribió el estado",
 		AppTlNew:             "Elemento nuevo de la línea de tiempo",
 		AppTlNewHint:         "Luego elegirás las fechas de inicio y fin",
 		AppTlDayLater:        "Mover 1 día después",
