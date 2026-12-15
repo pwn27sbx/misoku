@@ -341,6 +341,7 @@ func (c *compiler) compile(input string) {
 	input = body
 	if c.depth == 0 {
 		c.header(meta)
+		c.noteCard(c.cal.Card)
 		if meta != nil {
 			c.properties(raw)
 		}

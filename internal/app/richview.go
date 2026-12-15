@@ -137,6 +137,7 @@ func (m *Model) refreshRich() {
 	}
 	page := m.richEngines.PageWith(doc, l.EditorW, images, func(o *rich.LayoutOptions) {
 		o.LinkMeta = m.richLinkMeta(b.id)
+		o.Card = m.buildRichCard(b.id, text, m.noteUpdatedAt(b.id))
 	})
 	// A rebuild must not lose the reader's place: keep the note line at the top
 	// of the page across a resize or a reload.

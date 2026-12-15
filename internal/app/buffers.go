@@ -270,6 +270,7 @@ func (m *Model) showBuffer(b *buffer) {
 		m.preview.SetBaseDir(m.noteDir(b))
 		m.preview.SetPage(b.page())
 		m.refreshLinks()
+		m.syncNoteCard()
 	})
 	if b.isGraph() {
 		m.content.SetBuffer(core.Page{}, false)

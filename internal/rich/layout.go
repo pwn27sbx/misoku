@@ -153,6 +153,8 @@ type LayoutOptions struct {
 	// LinkMeta resolves a link target (wiki or relative markdown note) to its
 	// status and task progress for inline badges. Nil leaves links undecorated.
 	LinkMeta func(target string) (core.NoteStatus, core.Progress)
+	// Card holds top-of-note metadata (Variant A); nil or empty draws nothing.
+	Card *NoteCard
 }
 
 const (
@@ -175,8 +177,16 @@ func Layout(doc Document, opts LayoutOptions) *Page {
 	}
 	l.content = content
 	l.x0 = pageMargin
-	for _, b := range doc.Blocks {
+	cardInserted := opts.Card.Empty()
+	for i, b := range doc.Blocks {
+		if !cardInserted && (i > 0 || b.Kind != KindHeading || b.Level != 1) {
+			l.noteCard(opts.Card)
+			cardInserted = true
+		}
 		l.block(b, 0)
+	}
+	if !cardInserted {
+		l.noteCard(opts.Card)
 	}
 	p.Height = l.y
 	return p

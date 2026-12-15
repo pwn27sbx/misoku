@@ -103,6 +103,22 @@ const (
 	PreviewUnlinkedMentions Key = "preview.unlinked_mentions"
 	PreviewMentions         Key = "preview.mentions"
 	PreviewLinkedFrom       Key = "preview.linked_from"
+	PreviewCardStatus       Key = "preview.card.status"
+	PreviewCardProgress     Key = "preview.card.progress"
+	PreviewCardTasks        Key = "preview.card.tasks"
+	PreviewCardUpdated      Key = "preview.card.updated"
+	PreviewCardCreated      Key = "preview.card.created"
+	PreviewCardLinked       Key = "preview.card.linked"
+	PreviewCardAndMore      Key = "preview.card.and_more"
+	PreviewCardJustNow      Key = "preview.card.just_now"
+	PreviewCardMinsAgo      Key = "preview.card.mins_ago"
+	PreviewCardHoursAgo     Key = "preview.card.hours_ago"
+	PreviewCardDaysAgo      Key = "preview.card.days_ago"
+	PreviewCardStatusNone   Key = "preview.card.status_none"
+	PreviewCardStatusActive Key = "preview.card.status_active"
+	PreviewCardStatusOnHold Key = "preview.card.status_on_hold"
+	PreviewCardStatusDone   Key = "preview.card.status_completed"
+	PreviewCardStatusDrop   Key = "preview.card.status_dropped"
 	PreviewBoardCards       Key = "preview.board.cards"
 	PreviewBoardEmpty       Key = "preview.board.empty"
 	PreviewNewPage          Key = "preview.board.new_page"
@@ -608,6 +624,22 @@ func init() {
 		PreviewMentions + other:         "%d mentions",
 		PreviewLinkedFrom + one:         " Linked from %d note ",
 		PreviewLinkedFrom + other:       " Linked from %d notes ",
+		PreviewCardStatus:               "Status",
+		PreviewCardProgress:             "Progress",
+		PreviewCardTasks:                "%d of %d tasks",
+		PreviewCardUpdated:              "Updated",
+		PreviewCardCreated:              "Created",
+		PreviewCardLinked:               "Linked to this note (%d)",
+		PreviewCardAndMore:              "and %d more…",
+		PreviewCardJustNow:              "just now",
+		PreviewCardMinsAgo:              "%d min ago",
+		PreviewCardHoursAgo:             "%d hours ago",
+		PreviewCardDaysAgo:              "%d days ago",
+		PreviewCardStatusNone:           "None",
+		PreviewCardStatusActive:         "Active",
+		PreviewCardStatusOnHold:         "On hold",
+		PreviewCardStatusDone:           "Completed",
+		PreviewCardStatusDrop:           "Dropped",
 		PreviewBoardCards:               "Cards",
 		PreviewBoardEmpty:               `(empty board: add "## Column" headings and "- card" lines)`,
 		PreviewNewPage:                  "+ New page",
@@ -734,6 +766,22 @@ func init() {
 		PreviewMentions + other:         "%d menciones",
 		PreviewLinkedFrom + one:         " Enlazada desde %d nota ",
 		PreviewLinkedFrom + other:       " Enlazada desde %d notas ",
+		PreviewCardStatus:               "Estado",
+		PreviewCardProgress:             "Progreso",
+		PreviewCardTasks:                "%d de %d tareas",
+		PreviewCardUpdated:              "Actualizada",
+		PreviewCardCreated:              "Creada",
+		PreviewCardLinked:               "Enlazadas a esta nota (%d)",
+		PreviewCardAndMore:              "y %d más…",
+		PreviewCardJustNow:              "ahora mismo",
+		PreviewCardMinsAgo:              "hace %d min",
+		PreviewCardHoursAgo:             "hace %d h",
+		PreviewCardDaysAgo:              "hace %d días",
+		PreviewCardStatusNone:           "Ninguno",
+		PreviewCardStatusActive:         "Activo",
+		PreviewCardStatusOnHold:         "En pausa",
+		PreviewCardStatusDone:           "Completado",
+		PreviewCardStatusDrop:           "Descartado",
 		PreviewBoardCards:               "Tarjetas",
 		PreviewBoardEmpty:               `(tablero vacío: añade títulos "## Columna" y líneas "- tarjeta")`,
 		PreviewNewPage:                  "+ Nueva página",

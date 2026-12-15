@@ -81,11 +81,14 @@ func (m *Model) flushPreview() {
 // edited note, from the editor's text.
 func (m *Model) syncPreview() {
 	text := m.content.Value()
-	m.preview.SetContent(text)
 	if b := m.activeBuffer(); m.index.idx != nil && b != nil && !b.draft() {
 		m.index.idx.SetContent(b.id, text)
 		m.applyStatuses()
 	}
+	m.preview.Batch(func() {
+		m.preview.SetContent(text)
+		m.syncNoteCard()
+	})
 	m.tutorBRendered(text)
 	m.pv.compiles++
 	m.refreshRich()

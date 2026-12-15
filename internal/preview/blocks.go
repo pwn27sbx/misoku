@@ -65,6 +65,8 @@ type CalendarView struct {
 	// NoteMeta maps note IDs to their status and task progress for inline
 	// link badges. Nil leaves links undecorated (for example during export).
 	NoteMeta map[string]NoteMeta
+	// Card holds top-of-note metadata (Variant A); nil or empty draws nothing.
+	Card *NoteCard
 }
 
 // calendarNav is the clickable header on every calendar, in the interface

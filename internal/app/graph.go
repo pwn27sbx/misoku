@@ -190,6 +190,7 @@ func (m *Model) applyStatuses() {
 		meta[id] = entry
 	}
 	m.preview.SetNoteMeta(meta)
+	m.syncNoteCard()
 	m.tutorCStatusGlyphs(statuses)
 }
 

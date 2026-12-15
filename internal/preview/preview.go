@@ -28,6 +28,7 @@ type Model struct {
 	cal        CalendarView
 	notes      NoteLookup
 	noteMeta   map[string]NoteMeta
+	card       *NoteCard
 	backlinks  []core.Backlink
 	hits       []Hit
 	pendingZ   bool
@@ -200,6 +201,13 @@ func (m *Model) SetNoteMeta(meta map[string]NoteMeta) {
 	m.recompile()
 }
 
+// SetCard sets the top-of-note Variant A card; nil or an empty card draws
+// nothing.
+func (m *Model) SetCard(card *NoteCard) {
+	m.card = card
+	m.recompile()
+}
+
 // SetFocused updates whether the preview pane has keyboard focus.
 func (m *Model) SetFocused(focused bool) {
 	m.focused = focused
@@ -236,6 +244,7 @@ func (m *Model) recompile() {
 	wide = max(wide, vpWidth)
 	cal := m.cal
 	cal.NoteMeta = m.noteMeta
+	cal.Card = m.card
 	if m.notes != nil {
 		self := Note{ID: m.pageID, Title: m.title, Content: m.rawContent, Dir: m.baseDir}
 		cal.Notes = func(target string) (Note, bool) {
