@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pwn27sbx/misoku/internal/core"
 	"github.com/pwn27sbx/misoku/internal/i18n"
 	"github.com/pwn27sbx/misoku/internal/theme"
 
@@ -43,6 +44,13 @@ func addHit(hs *[]Hit, h Hit) {
 // Line. The text of the line is not part of the hit.
 const HitCheckbox = "checkbox"
 
+// NoteMeta holds a linked note's status and task progress for inline link
+// badges in the preview.
+type NoteMeta struct {
+	Status   core.NoteStatus
+	Progress core.Progress
+}
+
 // CalendarView shifts every calendar block while browsing the preview.
 type CalendarView struct {
 	Shift int  // months forward (negative = back)
@@ -54,6 +62,9 @@ type CalendarView struct {
 	// Notes resolves [[links]] and draws ![[embeds]]; nil treats every link
 	// as resolved and every embed as missing.
 	Notes NoteLookup
+	// NoteMeta maps note IDs to their status and task progress for inline
+	// link badges. Nil leaves links undecorated (for example during export).
+	NoteMeta map[string]NoteMeta
 }
 
 // calendarNav is the clickable header on every calendar, in the interface

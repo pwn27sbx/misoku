@@ -45,8 +45,13 @@ func (e *Engines) Palette() rich.Palette { return e.palette }
 // cells; the block engines get the same width in pixels so a formula wider
 // than the page is scaled down into it.
 func (e *Engines) Page(doc rich.Document, width int, img rich.ImageOptions) *rich.Page {
+	return e.PageWith(doc, width, img)
+}
+
+// PageWith lays a note out like Page, applying any extra LayoutOptions hooks.
+func (e *Engines) PageWith(doc rich.Document, width int, img rich.ImageOptions, extra ...func(*rich.LayoutOptions)) *rich.Page {
 	widthPx := max(width, 1) * e.fonts.CellW
-	return rich.Layout(doc, rich.LayoutOptions{
+	opts := rich.LayoutOptions{
 		Width:   width,
 		Fonts:   e.fonts,
 		Palette: e.palette,
@@ -60,7 +65,13 @@ func (e *Engines) Page(doc rich.Document, width int, img rich.ImageOptions) *ric
 			return math.Inline(src, inline)
 		},
 		Diagram: e.diagrams.Box,
-	})
+	}
+	for _, fn := range extra {
+		if fn != nil {
+			fn(&opts)
+		}
+	}
+	return rich.Layout(doc, opts)
 }
 
 // Page lays a note out with engines built for fonts and palette. Callers that

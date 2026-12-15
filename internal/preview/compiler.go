@@ -89,7 +89,8 @@ type compiler struct {
 	// Document positions of the block being rendered.
 	lineOffset, fence, fenceEnd int
 	cal                         CalendarView
-	depth                       int // embed nesting: 0 for the note itself
+	depth                       int  // embed nesting: 0 for the note itself
+	noLinkDecor                 bool // true inside headings and tables
 	out                         []string
 	para                        []string
 
@@ -407,7 +408,10 @@ func (c *compiler) compile(input string) {
 			i = end
 			c.openBlock(start-c.lineOffset, i)
 			i--
+			prevNoDecor := c.noLinkDecor
+			c.noLinkDecor = true
 			c.table(rows, start)
+			c.noLinkDecor = prevNoDecor
 			continue
 		}
 
@@ -479,7 +483,10 @@ func (c *compiler) compile(input string) {
 			}
 			// Continuation lines start under the first line's text.
 			rest := strings.Repeat(" ", ansi.StringWidth(prefix))
+			prevNoDecor := c.noLinkDecor
+			c.noLinkDecor = true
 			heading := c.wrapIndent(c.inline(m[2], st), st.Render(prefix), rest)
+			c.noLinkDecor = prevNoDecor
 			end := i + 1
 			if folded {
 				end = sectionEnd(lines, i, level)

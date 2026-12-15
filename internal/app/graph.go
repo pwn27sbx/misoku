@@ -165,7 +165,8 @@ func (m *Model) applyLinkIndex(msg linkIndexedMsg) {
 }
 
 // applyStatuses hands the note statuses and task progress of the index in use
-// to the explorer and the home screen. Before the first build there are none.
+// to the explorer, home screen, and preview. Before the first build there are
+// none.
 func (m *Model) applyStatuses() {
 	var statuses map[string]core.NoteStatus
 	var progress map[string]core.Progress
@@ -177,6 +178,18 @@ func (m *Model) applyStatuses() {
 	m.sidebar.SetProgress(progress)
 	m.dashboard.SetStatuses(statuses)
 	m.dashboard.SetProgress(progress)
+	meta := make(map[string]preview.NoteMeta, len(statuses)+len(progress))
+	for id, st := range statuses {
+		entry := meta[id]
+		entry.Status = st
+		meta[id] = entry
+	}
+	for id, pr := range progress {
+		entry := meta[id]
+		entry.Progress = pr
+		meta[id] = entry
+	}
+	m.preview.SetNoteMeta(meta)
 	m.tutorCStatusGlyphs(statuses)
 }
 

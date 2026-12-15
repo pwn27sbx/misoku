@@ -1,11 +1,14 @@
 package rich
 
 import (
+	"fmt"
 	"image/color"
 	"image/draw"
 	"math"
 	"sort"
 	"strings"
+
+	"github.com/pwn27sbx/misoku/internal/core"
 )
 
 // ItemKind is what one display-list item draws.
@@ -147,6 +150,9 @@ type LayoutOptions struct {
 	// Images says what pictures the page may draw and from where. A source it
 	// refuses keeps the placeholder box.
 	Images ImageOptions
+	// LinkMeta resolves a link target (wiki or relative markdown note) to its
+	// status and task progress for inline badges. Nil leaves links undecorated.
+	LinkMeta func(target string) (core.NoteStatus, core.Progress)
 }
 
 const (
@@ -162,7 +168,7 @@ const (
 func Layout(doc Document, opts LayoutOptions) *Page {
 	p := &Page{Width: max(opts.Width, 8)}
 	l := &layouter{page: p, f: opts.Fonts, pal: opts.Palette, math: opts.Math, diagram: opts.Diagram,
-		inline: opts.MathInline, images: opts.Images}
+		inline: opts.MathInline, images: opts.Images, linkMeta: opts.LinkMeta}
 	content := p.Width - 2*pageMargin
 	if content < 8 {
 		content = p.Width
@@ -177,16 +183,17 @@ func Layout(doc Document, opts LayoutOptions) *Page {
 }
 
 type layouter struct {
-	page    *Page
-	math    func(Block) *Box
-	diagram func(Block) *Box
-	inline  func(string, float64) *InlineBox
-	f       *Fonts
-	pal     Palette
-	content int
-	x0      int
-	y       int
-	images  ImageOptions
+	page     *Page
+	math     func(Block) *Box
+	diagram  func(Block) *Box
+	inline   func(string, float64) *InlineBox
+	f        *Fonts
+	pal      Palette
+	content  int
+	x0       int
+	y        int
+	images   ImageOptions
+	linkMeta func(target string) (core.NoteStatus, core.Progress)
 }
 
 func (l *layouter) emit(it Item) { l.page.Items = append(l.page.Items, it) }
@@ -308,14 +315,16 @@ func (l *layouter) linkBoxes(b Block, indent int, size float64) {
 // styledText is one run of a line: a link draws in the link colour, bold in
 // the bold face, inline maths as a box, and the rest in the block's colour.
 type styledText struct {
-	Text   string
-	Bold   bool
-	Italic bool
-	Code   bool
-	Mark   bool
-	Kbd    bool
-	Ruby   bool
-	Link   bool
+	Text       string
+	Bold       bool
+	Italic     bool
+	Code       bool
+	Mark       bool
+	Kbd        bool
+	Ruby       bool
+	Link       bool
+	LinkTarget string
+	Color      color.RGBA
 	// Math is the formula's source when this run is inline maths; Box is the
 	// ink the engine laid out for it. A run with Math but no Box draws Text.
 	Math string
@@ -327,7 +336,8 @@ type styledText struct {
 func (s styledText) sameStyle(o styledText) bool {
 	return s.Bold == o.Bold && s.Italic == o.Italic && s.Code == o.Code &&
 		s.Mark == o.Mark && s.Kbd == o.Kbd && s.Ruby == o.Ruby &&
-		s.Link == o.Link && s.Math == o.Math && s.Box == o.Box
+		s.Link == o.Link && s.LinkTarget == o.LinkTarget && s.Color == o.Color &&
+		s.Math == o.Math && s.Box == o.Box
 }
 
 // runsOf splits a block's first line into styled runs from its spans. The cuts
@@ -380,7 +390,10 @@ func runsOf(b Block) []styledText {
 			r.Mark = r.Mark || sp.Mark
 			r.Kbd = r.Kbd || sp.Kbd
 			r.Ruby = r.Ruby || sp.Ruby
-			r.Link = r.Link || sp.Link != ""
+			if sp.Link != "" {
+				r.Link = true
+				r.LinkTarget = sp.Link
+			}
 			if sp.Math != "" {
 				r.Math = sp.Math
 			}
@@ -395,6 +408,56 @@ func runsOf(b Block) []styledText {
 	return out
 }
 
+func (l *layouter) appendLinkBadges(runs []styledText) []styledText {
+	out := make([]styledText, 0, len(runs))
+	for i, r := range runs {
+		out = append(out, r)
+		if !r.Link || r.LinkTarget == "" {
+			continue
+		}
+		// Only emit the badge after the last run of a multi-run link.
+		if i+1 < len(runs) && runs[i+1].Link && runs[i+1].LinkTarget == r.LinkTarget {
+			continue
+		}
+		st, prog := l.linkMeta(r.LinkTarget)
+		if g, col, ok := l.statusGlyph(st); ok {
+			out = append(out, styledText{Text: "\u00a0" + g, Color: col, Code: false})
+		}
+		if prog.Total > 0 {
+			out = append(out, styledText{
+				Text:  fmt.Sprintf("\u00a0%d/%d", prog.Done, prog.Total),
+				Color: l.progressColor(prog),
+			})
+		}
+	}
+	return out
+}
+
+func (l *layouter) statusGlyph(s core.NoteStatus) (string, color.RGBA, bool) {
+	switch s {
+	case core.StatusActive:
+		return "●", l.pal.Alert[0], true
+	case core.StatusOnHold:
+		return "◐", l.pal.Alert[3], true
+	case core.StatusCompleted:
+		return "✓", l.pal.Alert[1], true
+	case core.StatusDropped:
+		return "✗", l.pal.Muted, true
+	}
+	return "", color.RGBA{}, false
+}
+
+func (l *layouter) progressColor(p core.Progress) color.RGBA {
+	switch {
+	case p.Total <= 0, p.Done <= 0:
+		return l.pal.Muted
+	case p.Done >= p.Total:
+		return l.pal.Alert[1]
+	default:
+		return l.pal.Alert[0]
+	}
+}
+
 func clampSpan(start, end, n int) (int, int) {
 	start = min(max(start, 0), n)
 	end = min(max(end, start), n)
@@ -406,6 +469,9 @@ func clampSpan(start, end, n int) (int, int) {
 func (l *layouter) styledLines(b Block, indent int, size float64, col color.RGBA) {
 	maxPx := (l.content - indent) * l.f.CellW
 	runs := runsOf(b)
+	if l.linkMeta != nil && b.Kind != KindHeading && b.Kind != KindTable {
+		runs = l.appendLinkBadges(runs)
+	}
 	for i := range runs {
 		if runs[i].Math == "" {
 			continue
@@ -440,7 +506,9 @@ func (l *layouter) styledLines(b Block, indent int, size float64, col color.RGBA
 		prefixPx := 0
 		for _, run := range line {
 			runCol := col
-			if run.Link {
+			if run.Color.A != 0 {
+				runCol = run.Color
+			} else if run.Link {
 				runCol = l.pal.Link
 			}
 			if run.Ruby && l.pal.Muted.A != 0 {

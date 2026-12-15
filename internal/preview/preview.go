@@ -27,6 +27,7 @@ type Model struct {
 	baseDir    string
 	cal        CalendarView
 	notes      NoteLookup
+	noteMeta   map[string]NoteMeta
 	backlinks  []core.Backlink
 	hits       []Hit
 	pendingZ   bool
@@ -192,6 +193,13 @@ func (m *Model) SetTitle(title string) {
 // Pictures, chart bars, callout bars and backgrounds keep their colours.
 func (m *Model) SetDimmed(d bool) { m.dimmed = d }
 
+// SetNoteMeta hands the preview a map of note ID → status/progress so inline
+// links can show target awareness without re-reading files.
+func (m *Model) SetNoteMeta(meta map[string]NoteMeta) {
+	m.noteMeta = meta
+	m.recompile()
+}
+
 // SetFocused updates whether the preview pane has keyboard focus.
 func (m *Model) SetFocused(focused bool) {
 	m.focused = focused
@@ -227,6 +235,7 @@ func (m *Model) recompile() {
 	}
 	wide = max(wide, vpWidth)
 	cal := m.cal
+	cal.NoteMeta = m.noteMeta
 	if m.notes != nil {
 		self := Note{ID: m.pageID, Title: m.title, Content: m.rawContent, Dir: m.baseDir}
 		cal.Notes = func(target string) (Note, bool) {

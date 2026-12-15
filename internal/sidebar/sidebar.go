@@ -12,6 +12,7 @@ import (
 	"github.com/pwn27sbx/misoku/internal/i18n"
 	"github.com/pwn27sbx/misoku/internal/keymap"
 	"github.com/pwn27sbx/misoku/internal/theme"
+	"github.com/pwn27sbx/misoku/internal/ui"
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -133,17 +134,7 @@ func (m *Model) SetProgress(progress map[string]core.Progress) {
 // (muted). ok is false for StatusNone or an unknown status, which keep the
 // plain note icon. The explorer and the home screen share it.
 func StatusGlyph(s core.NoteStatus, th theme.Theme) (glyph string, color lipgloss.Color, ok bool) {
-	switch s {
-	case core.StatusActive:
-		return "●", th.Blue, true
-	case core.StatusOnHold:
-		return "◐", th.Yellow, true
-	case core.StatusCompleted:
-		return "✓", th.Green, true
-	case core.StatusDropped:
-		return "✗", th.MutedFg, true
-	}
-	return "", "", false
+	return ui.StatusGlyph(s, th)
 }
 
 func (m Model) isExpanded(id string) bool { return m.expanded[id] }

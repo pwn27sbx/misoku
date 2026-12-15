@@ -5,8 +5,26 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/pwn27sbx/misoku/internal/core"
 	"github.com/pwn27sbx/misoku/internal/theme"
 )
+
+// StatusGlyph returns the glyph and theme colour for note status s:
+// ● active (blue), ◐ on hold (yellow), ✓ completed (green), ✗ dropped (muted).
+// ok is false for StatusNone or unknown values.
+func StatusGlyph(s core.NoteStatus, th theme.Theme) (glyph string, color lipgloss.Color, ok bool) {
+	switch s {
+	case core.StatusActive:
+		return "●", th.Blue, true
+	case core.StatusOnHold:
+		return "◐", th.Yellow, true
+	case core.StatusCompleted:
+		return "✓", th.Green, true
+	case core.StatusDropped:
+		return "✗", th.MutedFg, true
+	}
+	return "", "", false
+}
 
 // ProgressBar renders a task progress indicator ("▰▰▰▱ 3/4" when width > 0,
 // or compact "3/4" when width <= 0) using Misoku's shared colour semantics:

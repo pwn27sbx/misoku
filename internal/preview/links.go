@@ -8,6 +8,7 @@ import (
 
 	"github.com/pwn27sbx/misoku/internal/core"
 	"github.com/pwn27sbx/misoku/internal/i18n"
+	"github.com/pwn27sbx/misoku/internal/ui"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -143,12 +144,57 @@ func (c *compiler) wikiLink(l core.WikiLink) string {
 		label = l.Target
 	}
 	st := c.st.link
+	var resolvedID string
 	if l.Target != "" && c.cal.Notes != nil {
-		if _, ok := c.lookup(l.Target); !ok {
+		if n, ok := c.lookup(l.Target); !ok {
 			st = c.st.muted.Underline(true)
+		} else {
+			resolvedID = n.ID
 		}
 	}
-	return markLink("wiki", l.Ref(), st.Render(label))
+	return markLink("wiki", l.Ref(), st.Render(label)) + c.linkBadge(resolvedID)
+}
+
+// linkBadge renders a non-breaking target status glyph and compact progress
+// right after a link span (outside the link's hit box), or "" when there is
+// nothing to show or decoration is suppressed (headings, tables, embeds).
+func (c *compiler) linkBadge(noteID string) string {
+	if noteID == "" || c.depth > 0 || c.noLinkDecor || len(c.cal.NoteMeta) == 0 {
+		return ""
+	}
+	meta, ok := c.cal.NoteMeta[noteID]
+	if !ok {
+		return ""
+	}
+	var b strings.Builder
+	if g, col, hasGlyph := ui.StatusGlyph(meta.Status, c.st.th); hasGlyph {
+		b.WriteString("\u00a0")
+		b.WriteString(lipgloss.NewStyle().Foreground(col).Render(g))
+	}
+	if meta.Progress.Total > 0 {
+		b.WriteString("\u00a0")
+		b.WriteString(ui.ProgressBar(meta.Progress.Done, meta.Progress.Total, 0, c.st.th))
+	}
+	return b.String()
+}
+
+// mdLinkBadge resolves a Markdown note link ("[text](note.md)") and returns
+// its linkBadge, or "" for external URLs and anchors.
+func (c *compiler) mdLinkBadge(rawURL string) string {
+	if c.depth > 0 || c.noLinkDecor || len(c.cal.NoteMeta) == 0 || c.cal.Notes == nil {
+		return ""
+	}
+	u := strings.TrimSpace(rawURL)
+	if u == "" || strings.HasPrefix(u, "#") || strings.Contains(u, "://") || strings.HasPrefix(strings.ToLower(u), "mailto:") {
+		return ""
+	}
+	if hash := strings.IndexByte(u, '#'); hash >= 0 {
+		u = u[:hash]
+	}
+	if n, ok := c.lookup(u); ok && n.ID != "" {
+		return c.linkBadge(n.ID)
+	}
+	return ""
 }
 
 // standaloneEmbed reports whether a whole line is one "![[…]]" embed.

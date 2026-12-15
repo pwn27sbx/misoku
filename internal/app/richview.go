@@ -135,7 +135,9 @@ func (m *Model) refreshRich() {
 	if m.richEngines == nil || m.richEngines.Palette() != pal {
 		m.richEngines = engines.New(m.richFonts, pal)
 	}
-	page := m.richEngines.Page(doc, l.EditorW, images)
+	page := m.richEngines.PageWith(doc, l.EditorW, images, func(o *rich.LayoutOptions) {
+		o.LinkMeta = m.richLinkMeta(b.id)
+	})
 	// A rebuild must not lose the reader's place: keep the note line at the top
 	// of the page across a resize or a reload.
 	line := 0
@@ -150,6 +152,31 @@ func (m *Model) refreshRich() {
 	m.rich.SetPage(page)
 	if line > 0 {
 		m.rich.GoToLine(line)
+	}
+}
+
+// richLinkMeta returns a target → (status, progress) resolver for rich view
+// links, reading only from the in-memory link index (never from disk).
+func (m *Model) richLinkMeta(fromID string) func(string) (core.NoteStatus, core.Progress) {
+	if m.index.idx == nil {
+		return nil
+	}
+	idx := m.index.idx
+	notes := m.notes
+	return func(target string) (core.NoteStatus, core.Progress) {
+		t := strings.TrimSpace(target)
+		if t == "" || strings.HasPrefix(t, "#") || strings.Contains(t, "://") || strings.HasPrefix(strings.ToLower(t), "mailto:") {
+			return core.StatusNone, core.Progress{}
+		}
+		if hash := strings.IndexByte(t, '#'); hash >= 0 {
+			t = t[:hash]
+		}
+		p, ok := core.ResolveNote(notes, t, fromID)
+		if !ok {
+			return core.StatusNone, core.Progress{}
+		}
+		done, total := idx.Progress(p.ID)
+		return idx.Status(p.ID), core.Progress{Done: done, Total: total}
 	}
 }
 

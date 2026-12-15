@@ -94,7 +94,8 @@ func (c *compiler) inlineText(s string, base lipgloss.Style, withTags bool) stri
 
 		case rest[0] == '[':
 			if text, url, n, ok := linkAt(rest); ok {
-				emit(markLink("url", strings.Trim(url, "<>"), c.inlineText(text, c.st.link, false)))
+				cleanURL := strings.Trim(url, "<>")
+				emit(markLink("url", cleanURL, c.inlineText(text, c.st.link, false)) + c.mdLinkBadge(cleanURL))
 				i += n
 				continue
 			}
