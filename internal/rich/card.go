@@ -1,6 +1,7 @@
 package rich
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -62,18 +63,17 @@ func (l *layouter) noteCard(card *NoteCard) {
 	// Progress row.
 	if card.Progress.Total > 0 {
 		l.emit(Item{Kind: ItemText, X: l.x0 + 1, Y: l.y, W: keyW, H: 1, Text: i18n.T(i18n.PreviewCardProgress), SizePx: size, Color: l.pal.Muted, BaselinePx: base})
-		filled := (card.Progress.Done*4 + card.Progress.Total/2) / card.Progress.Total
-		if card.Progress.Done >= card.Progress.Total {
-			filled = 4
-		} else if card.Progress.Done > 0 && filled == 0 {
-			filled = 1
-		} else if card.Progress.Done < card.Progress.Total && filled >= 4 {
-			filled = 3
-		}
-		bar := strings.Repeat("▰", filled) + strings.Repeat("▱", 4-filled)
+		filled := progressFilled(card.Progress, 4)
 		pCol := l.progressColor(card.Progress)
+		barX := valX
+		if filled > 0 {
+			l.emit(Item{Kind: ItemText, X: barX, Y: l.y, W: filled + 1, H: 1, Text: strings.Repeat("▰", filled), SizePx: size, Color: pCol, BaselinePx: base})
+		}
+		if empty := 4 - filled; empty > 0 {
+			l.emit(Item{Kind: ItemText, X: barX + filled, Y: l.y, W: empty + 1, H: 1, Text: strings.Repeat("▱", empty), SizePx: size, Color: l.pal.Muted, BaselinePx: base})
+		}
 		tasksLabel := i18n.T(i18n.PreviewCardTasks, card.Progress.Done, card.Progress.Total)
-		l.emit(Item{Kind: ItemText, X: valX, Y: l.y, W: valW, H: 1, Text: bar + "  " + tasksLabel, SizePx: size, Bold: true, Color: pCol, BaselinePx: base})
+		l.emit(Item{Kind: ItemText, X: barX + 5, Y: l.y, W: max(valW-5, 4), H: 1, Text: tasksLabel, SizePx: size, Bold: true, Color: pCol, BaselinePx: base})
 		l.y++
 	}
 
@@ -99,24 +99,37 @@ func (l *layouter) noteCard(card *NoteCard) {
 		shown := min(len(card.Backlinks), maxRichCardBacklinks)
 		for _, bl := range card.Backlinks[:shown] {
 			rowY := l.y
-			titleW := max(l.content-14, 10)
+			rightW := 0
+			hasGlyph := false
+			g, gCol, ok := l.statusGlyph(bl.Status)
+			if ok {
+				hasGlyph = true
+				rightW += 2
+			}
+			var countStr string
+			if bl.Progress.Total > 0 {
+				countStr = fmt.Sprintf("%d/%d", bl.Progress.Done, bl.Progress.Total)
+				rightW += 5 + len(countStr)
+			}
+			titleW := max(l.content-2-rightW-2, 10)
 			l.emit(Item{Kind: ItemText, X: l.x0 + 1, Y: rowY, W: titleW, H: 1, Text: bl.Title, SizePx: size, Color: l.pal.Link, BaselinePx: base})
 			l.page.Links = append(l.page.Links, LinkBox{Row: rowY, X0: l.x0 + 1, X1: l.x0 + 1 + titleW, Target: bl.ID})
-			var badge strings.Builder
-			badgeCol := l.pal.Muted
-			if g, col, ok := l.statusGlyph(bl.Status); ok {
-				badge.WriteString(g)
-				badgeCol = col
+
+			rx := l.x0 + l.content - 1 - rightW
+			if hasGlyph {
+				l.emit(Item{Kind: ItemText, X: rx, Y: rowY, W: 2, H: 1, Text: g, SizePx: size, Color: gCol, BaselinePx: base})
+				rx += 2
 			}
 			if bl.Progress.Total > 0 {
-				if badge.Len() > 0 {
-					badge.WriteByte(' ')
+				filled := progressFilled(bl.Progress, 4)
+				pCol := l.progressColor(bl.Progress)
+				if filled > 0 {
+					l.emit(Item{Kind: ItemText, X: rx, Y: rowY, W: filled + 1, H: 1, Text: strings.Repeat("▰", filled), SizePx: size, Color: pCol, BaselinePx: base})
 				}
-				badge.WriteString(strings.Repeat("▰", min(max((bl.Progress.Done*4+bl.Progress.Total/2)/bl.Progress.Total, 0), 4)))
-				badgeCol = l.progressColor(bl.Progress)
-			}
-			if badge.Len() > 0 {
-				l.emit(Item{Kind: ItemText, X: l.x0 + l.content - 11, Y: rowY, W: 10, H: 1, Text: badge.String(), SizePx: size, Color: badgeCol, BaselinePx: base})
+				if empty := 4 - filled; empty > 0 {
+					l.emit(Item{Kind: ItemText, X: rx + filled, Y: rowY, W: empty + 1, H: 1, Text: strings.Repeat("▱", empty), SizePx: size, Color: l.pal.Muted, BaselinePx: base})
+				}
+				l.emit(Item{Kind: ItemText, X: rx + 5, Y: rowY, W: len(countStr) + 1, H: 1, Text: countStr, SizePx: size, Color: pCol, BaselinePx: base})
 			}
 			l.y++
 		}
@@ -134,6 +147,23 @@ func (l *layouter) noteCard(card *NoteCard) {
 		l.page.Items = append([]Item{bg}, l.page.Items...)
 	}
 	l.y += blockGap
+}
+
+func progressFilled(p core.Progress, width int) int {
+	if p.Total <= 0 || p.Done <= 0 {
+		return 0
+	}
+	if p.Done >= p.Total {
+		return width
+	}
+	filled := (p.Done*width + p.Total/2) / p.Total
+	if filled == 0 {
+		return 1
+	}
+	if filled >= width {
+		return width - 1
+	}
+	return filled
 }
 
 func richStatusLabel(s core.NoteStatus) string {

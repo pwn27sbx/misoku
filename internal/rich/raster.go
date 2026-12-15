@@ -105,6 +105,10 @@ func (r *Raster) text(img *image.RGBA, it Item, first int) {
 		if pen+g.X.Round() >= limit && step > 0 {
 			break
 		}
+		if drawVectorGlyph(img, g.R, pen+g.X.Round(), baseline, step, it.SizePx, it.Color, r.Palette) {
+			pen += step
+			continue
+		}
 		d.Dot = fixed.P(pen+g.X.Round(), baseline)
 		d.DrawString(string(g.R))
 		if syntheticBold {

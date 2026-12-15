@@ -645,6 +645,7 @@ func (l *layouter) wrapRuns(runs []styledText, maxPx int, size float64) [][]styl
 		bold, italic, code bool
 		mark, kbd, ruby    bool
 		link               bool
+		col                color.RGBA
 		math               string
 		box                *InlineBox
 		space              bool // the note has a space before this word
@@ -658,14 +659,14 @@ func (l *layouter) wrapRuns(runs []styledText, maxPx int, size float64) [][]styl
 			prevEndedSpace = strings.HasSuffix(r.Text, " ")
 			continue
 		}
-		leading := strings.HasPrefix(r.Text, " ")
+		leading := strings.HasPrefix(r.Text, " ") || strings.HasPrefix(r.Text, "\u00a0")
 		for i, f := range strings.Fields(r.Text) {
 			// A space is a space only where the note has one: "`code`." must
 			// stay "code.", never "code .", and "**bold** text" keeps the
 			// space that ended the previous run.
 			space := (i > 0 || leading || prevEndedSpace) && len(words) > 0
 			words = append(words, word{text: f, bold: r.Bold, italic: r.Italic, code: r.Code,
-				mark: r.Mark, kbd: r.Kbd, ruby: r.Ruby, link: r.Link, space: space})
+				mark: r.Mark, kbd: r.Kbd, ruby: r.Ruby, link: r.Link, col: r.Color, space: space})
 			prevEndedSpace = false
 		}
 		prevEndedSpace = strings.HasSuffix(r.Text, " ") || strings.HasSuffix(r.Text, "\n")
@@ -702,7 +703,7 @@ func (l *layouter) wrapRuns(runs []styledText, maxPx int, size float64) [][]styl
 			linePx += space
 		}
 		line = append(line, styledText{Text: w.text, Bold: w.bold, Italic: w.italic, Code: w.code,
-			Mark: w.mark, Kbd: w.kbd, Ruby: w.ruby, Link: w.link, Math: w.math, Box: w.box})
+			Mark: w.mark, Kbd: w.kbd, Ruby: w.ruby, Link: w.link, Color: w.col, Math: w.math, Box: w.box})
 		linePx += width
 	}
 	if len(line) > 0 {
