@@ -121,6 +121,7 @@ type Model struct {
 	agentActivity  bool
 	editorCard     bool
 	editorCardHits []preview.Hit
+	defaultView    string
 	richFontBody   string
 	richFontMono   string
 	richCellW      int
@@ -285,6 +286,13 @@ func WithEditorCard(on bool) Option {
 	return func(m *Model) { m.editorCard = on }
 }
 
+// WithDefaultView configures the startup note view ("split", "mixed",
+// "editor", or "rich"). Empty defaults to "split"; an unknown value falls back
+// to "split" with a status warning.
+func WithDefaultView(v string) Option {
+	return func(m *Model) { m.defaultView = v }
+}
+
 // WithRichHint replaces the generic "unavailable" message with a specific
 // reason (tmux without passthrough, for one).
 func WithRichHint(msg string) Option {
@@ -366,6 +374,7 @@ func New(store *core.Store, opts ...Option) Model {
 	for _, opt := range opts {
 		opt(&m)
 	}
+	m.applyDefaultView(m.defaultView)
 	m.setupSync()
 	m.themeStamp = theme.UserThemesStamp()
 	if m.startNote != "" {
@@ -595,6 +604,45 @@ func (m *Model) toggleView(v noteView) tea.Cmd {
 	}
 	m.setNoteView(v)
 	return m.focusPane(focusEditor)
+}
+
+// applyDefaultView applies the configured startup view once at startup.
+func (m *Model) applyDefaultView(raw string) {
+	if strings.TrimSpace(raw) == "" {
+		return
+	}
+	norm, ok := config.ParseDefaultView(raw)
+	if !ok {
+		m.setNoteView(viewSplit)
+		m.setStatus(i18n.T(i18n.AppUnknownDefaultView, raw))
+		return
+	}
+	switch norm {
+	case "split":
+		m.setNoteView(viewSplit)
+	case "mixed":
+		m.setNoteView(viewReading)
+	case "editor":
+		m.setNoteView(viewEditor)
+	case "rich":
+		if m.richHint != "" {
+			m.setNoteView(viewReading)
+			m.richNotice = m.richHint
+			m.setStatus(m.richHint)
+			return
+		}
+		if !preview.GraphicsOK() || m.richSender == nil {
+			m.setNoteView(viewReading)
+			reason := i18n.T(i18n.AppRichUnavailable)
+			if preview.GraphicsOK() && m.richSender == nil {
+				reason = i18n.T(i18n.AppRichNoOutput)
+			}
+			m.richNotice = reason
+			m.setStatus(reason)
+			return
+		}
+		m.setNoteView(viewRich)
+	}
 }
 
 // setNoteView lays the note out as v: the reading view draws the note from

@@ -58,6 +58,9 @@ type Config struct {
 	// EditorCard toggles the read-only note card header above line 1 in the
 	// raw Markdown editor view. Nil defaults to true (on).
 	EditorCard *bool `json:"editor_card,omitempty"`
+	// DefaultView chooses the note view opened at startup: "split" (default
+	// when unset), "mixed", "editor" or "rich".
+	DefaultView string `json:"default_view,omitempty"`
 }
 
 // MinimapEnabled reports whether the heading minimap is enabled (on by default).

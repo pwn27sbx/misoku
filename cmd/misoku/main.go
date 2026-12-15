@@ -195,7 +195,7 @@ func main() {
 		cursor.Enabled(cfg.UI.CursorShape, os.Getenv, isTerminal(os.Stdout)), passthrough)
 	appOpts := []app.Option{app.WithTheme(themeName), app.WithConfigPath(cfgPath), app.WithKeys(cfg.Keys), app.WithUI(cfg.UI),
 		app.WithDailyDir(cfg.DailyDir), app.WithTemplatesDir(cfg.TemplatesDir), app.WithImageSender(images),
-		app.WithMinimap(cfg.MinimapEnabled()), app.WithAgentActivity(cfg.AgentActivityEnabled()), app.WithEditorCard(cfg.EditorCardEnabled())}
+		app.WithMinimap(cfg.MinimapEnabled()), app.WithAgentActivity(cfg.AgentActivityEnabled()), app.WithEditorCard(cfg.EditorCardEnabled()), app.WithDefaultView(cfg.DefaultView)}
 	// The page is drawn in the terminal's own pixels when it reports them: the
 	// real cell size keeps body text the terminal's size and stops the tiles
 	// being stretched into a different cell aspect (herdr, HiDPI fonts). A
