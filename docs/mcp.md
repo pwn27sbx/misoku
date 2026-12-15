@@ -5,11 +5,13 @@
 ## Command
 
 ```sh
-misoku mcp [--dir <folder>] [--read-only]
+misoku mcp [--dir <folder>] [--read-only] [--no-activity]
 ```
 
 - **Vault resolution** matches `misoku`: `--dir <folder>`, then `$MISOKU_WORKSPACE`, then `notes_dir` in `config.json`, then the current working directory. If the folder does not exist, `misoku mcp` exits with an error — it never creates a vault.
 - **`--read-only`** registers only the 9 read tools and the read-only resources (no write tools).
+- **`--no-activity`** disables writing the per-process agent activity heartbeat file (also controlled by `"agent_activity": false` in `config.json`).
+- **Agent activity file:** when enabled, each running MCP process writes a small JSON heartbeat (`{client, heartbeat, actions}`) atomically to `os.UserCacheDir()/misoku/agents/<sha256(vault)[:16]>-<pid>.json` (never inside the vault) every 10 s and removes it on clean exit.
 - **`stdout`** carries only MCP JSON-RPC frames; diagnostics and errors go to **`stderr`**.
 
 ## Setup
@@ -80,9 +82,9 @@ Every tool accepting `note` accepts a vault-relative ID (`Ideas/Plan.md`), a tit
 
 | Tool | Inputs | Example |
 | --- | --- | --- |
-| `misoku_list_notes` | `folder?`, `tag?`, `limit?` (default 200, max 5000), `include_folders?` | `{"folder": "Projects", "tag": "go"}` |
+| `misoku_list_notes` | `folder?`, `tag?`, `limit?` (default 200, max 5000), `include_folders?` (entries include additive `status` and `progress {done, total}` when present) | `{"folder": "Projects", "tag": "go"}` |
 | `misoku_search` | `query`, `limit?` (default 50, max 500), `case_sensitive?` | `{"query": "roadmap", "limit": 20}` |
-| `misoku_read_note` | `note` | `{"note": "[[Architecture]]"}` |
+| `misoku_read_note` | `note` (returns additive `status` and `progress {done, total}` when present) | `{"note": "[[Architecture]]"}` |
 | `misoku_backlinks` | `note` | `{"note": "Architecture.md"}` |
 | `misoku_graph_neighbors` | `note`, `depth?` (1–3, default 1) | `{"note": "Architecture", "depth": 2}` |
 | `misoku_tags` | `tag?` | `{}` or `{"tag": "project/core"}` |

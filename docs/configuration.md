@@ -63,6 +63,13 @@ Open `:settings` (or press `c` on the home screen) to configure common UI option
 | `transparent` | `true` leaves base backgrounds to your terminal opacity/blur |
 | `language` | `"en"`, `"es"`, or omitted for system language |
 
+Top-level feature toggles in `config.json`:
+
+| Key | Description |
+| --- | --- |
+| `minimap` | `true` (default) draws a clickable 1-column heading minimap in the right margin of preview and rich view when the note scrolls and margin ≥ 2 columns |
+| `agent_activity` | `true` (default) shows connected MCP agents and their last 5 edits in the sidebar footer, plus a 10 s active-edit pencil glyph |
+
 ## Custom Themes
 
 Drop a JSON palette file into your custom themes directory (or point `"themes_dir"` / `--themes-dir` at a folder or single `.json` file). Live reloads within seconds when modified on disk:

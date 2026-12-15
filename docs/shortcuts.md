@@ -65,6 +65,7 @@ Vim editing keys (`hjkl`, `w`, `dd`, …) are not configurable.
 | `paste_image` | `space i`, `space o p` | Paste clipboard image into `assets/` (`ctrl+v` in INSERT) |
 | `toggle_checkbox` | `space o c` | Toggle `- [ ]` / `- [x]` on line or visual selection |
 | `remove_checkbox` | `space o C` | Remove checkbox prefix |
+| `set_status` | `space o s` | Open quick status picker (`1`–`5` or `n`/`a`/`h`/`c`/`d`; works on the open note or on a sidebar row) |
 | `next_link` / `prev_link` | `space o ]` / `space o [` | Jump to next / previous `[[link]]` |
 | `help` | `?`, `space h`, `space ?` | Command palette & help |
 | `quit` | `ctrl+c` | Quit (asks to save) |

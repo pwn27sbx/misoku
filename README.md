@@ -72,7 +72,8 @@ misoku paste-image            # save clipboard image under ./assets
 
 - **Two full-width views + split:** `space p` toggles editable Reading view (live rendered blocks, click checkboxes/boards/tables), `space r` toggles full-width Markdown editor, both toggle back to split view.
 - **Fast search & filters:** `ctrl+p` / `f` opens the non-blocking finder with fuzzy filenames, async full-text search, and qualifiers (`status:active tag:go folder:Projects`).
-- **Links & graphs:** `[[wiki links]]` with inline completion, heading/block links and embeds, automatic link updates on rename, local graph (`space g`), global vault graph (`space G`), and unlinked mentions.
+- **Links & graphs:** `[[wiki links]]` with inline completion, target status and task-progress badges, heading/block links and embeds, automatic link updates on rename, local graph (`space g`), global vault graph (`space G`), and unlinked mentions.
+- **Task progress & flow:** live task progress bars (`▰▰▰▱ 3/4`) in the sidebar and dashboard, quick status picker (`space o s`, digits `1–5`, letters `n/a/h/c/d`, or sidebar row), top-of-note metadata card with clickable status and backlinks, clickable 1-column heading minimap, and out-of-vault MCP agent activity indicator.
 - **Oil-style folder editing (`m`):** create, rename, move, and delete notes/folders as text with confirmation and automatic link updates.
 - **Daily notes & templates:** `space o d` opens today's daily note (`Daily/YYYY-MM-DD.md` in English, `Diario/` in Spanish or existing vaults); `/template` inserts reusable templates with `{{date}}` and `{{title}}`.
 - **Transparent terminal theme support:** `"ui": {"transparent": true}` lets terminal opacity and blur (e.g. Ghostty / Omarchy) show through.

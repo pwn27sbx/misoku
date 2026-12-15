@@ -11,6 +11,12 @@ version comes from the tag, so nothing else in the tree carries it.
 - Rich reading view (`:rich` / `Space V`): draws the active note with real fonts and heading sizes, native TeX-style inline and display maths (bundled Latin Modern Math), native Mermaid diagrams across thirteen diagram families, and inline images over Kitty graphics (including inside `tmux` 3.3+ with `allow-passthrough on`), with the editable text reading view as fallback everywhere.
 - Page zoom in the rich reading view with `+`/`=` and `-` (1.15× steps, scaling cells and faces together), plus preserving the top visible line across resizes and reloads.
 - Fixed 16-row tile bands in the rich reading view so scrolling reuses cached PNG tiles and stays within the 33 ms frame budget even at 2× zoom.
+- Task progress tracking across the vault: shared `core.CountTasks` and `LinkIndex.Progress`/`Progresses`, live progress bars (`▰▰▰▱ 3/4`) in the sidebar (gracefully degrading at narrow widths) and dashboard, plus additive `status` and `progress {done, total}` fields on MCP `misoku_read_note` and `misoku_list_notes`.
+- Quick status picker (`space o s`, command palette, or clicking status in the note card / properties table) with digits `1–5` and letter shortcuts `n/a/h/c/d`, working on both open notes (one undo step) and closed sidebar rows (atomic write with SHA-256 guard).
+- Linked-note status and compact progress badges on `[[wiki]]` and Markdown note links in plain preview and rich view (quiet by default; suppressed in headings, tables, embeds, and exports).
+- Top-of-note metadata card (Variant A) in plain preview and rich view showing clickable status, task progress, Updated / Created dates, and up to 5 backlinks with their status and progress; bottom "Linked from" keeps snippets without duplication.
+- Clickable 1-column heading minimap in the right margin of preview and rich view (`minimap: true` by default; auto-hides on narrow panes or single-screen notes).
+- Out-of-vault MCP agent activity panel in the sidebar footer (`UserCacheDir/misoku/agents/`, `--no-activity`, config `agent_activity: true`) showing connected clients, last 5 clickable edits, and a 10 s active-edit pencil glyph.
 
 ## [0.36.0] - 2026-11-18
 
