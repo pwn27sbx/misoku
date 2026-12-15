@@ -69,6 +69,7 @@ Top-level feature toggles in `config.json`:
 | --- | --- |
 | `minimap` | `true` (default) draws a clickable 1-column heading minimap in the right margin of preview and rich view when the note scrolls and margin ≥ 2 columns |
 | `agent_activity` | `true` (default) shows connected MCP agents and their last 5 edits in the sidebar footer, plus a 10 s active-edit pencil glyph |
+| `editor_card` | `true` (default) shows the read-only note card (status, task progress, updated/created, linked notes) above line 1 in the raw Markdown editor view |
 
 ## Custom Themes
 

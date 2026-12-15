@@ -12,6 +12,22 @@ import (
 // compile, which redraws only when something it depends on changed. Anywhere
 // else the editor draws its Markdown.
 func (m *Model) syncNoteDisplay() {
+	if m.noteView == viewEditor && !m.graphActive() && m.activeBuffer() != nil && m.editorCard {
+		m.content.ClearRendered()
+		b := m.activeBuffer()
+		card := m.buildNoteCard(b.id, m.liveText(b), m.noteUpdatedAt(b.id))
+		if card == nil {
+			m.content.SetHeader(nil)
+			m.editorCardHits = nil
+		} else {
+			rows, hits := preview.CardRows(card, m.content.TextWidth(), m.theme)
+			m.content.SetHeader(rows)
+			m.editorCardHits = hits
+		}
+		return
+	}
+	m.content.SetHeader(nil)
+	m.editorCardHits = nil
 	if m.noteView != viewReading || m.graphActive() || m.activeBuffer() == nil {
 		m.content.ClearRendered()
 		return

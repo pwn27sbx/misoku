@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/pwn27sbx/misoku/internal/content"
+	"github.com/pwn27sbx/misoku/internal/preview"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -135,6 +136,10 @@ func (m *Model) handleMouse(msg tea.MouseMsg) tea.Cmd {
 			cmd = pressed // a block's "+" or grip
 			break
 		}
+		if pressed, ok := m.pressEditorCard(local, wheel); ok {
+			cmd = pressed // read-only header card: no cursor move, no selection
+			break
+		}
 		if pressed, ok := m.pressRendered(local, wheel); ok {
 			cmd = pressed // what the preview acts on: no cursor, no selection
 			break
@@ -174,6 +179,36 @@ func (m *Model) flushUnder(y int) int {
 		return now
 	}
 	return y
+}
+
+// pressEditorCard handles clicks on the read-only note card header in raw
+// Markdown view. Any click on a header row is swallowed so the cursor never
+// enters the header; Status opens the status picker and a linked title opens
+// that note.
+func (m *Model) pressEditorCard(msg tea.MouseMsg, wheel bool) (tea.Cmd, bool) {
+	if wheel || m.noteView != viewEditor || m.graphActive() {
+		return nil, false
+	}
+	row, ok := m.content.HeaderAt(msg.Y)
+	if !ok {
+		return nil, false
+	}
+	for _, hit := range m.editorCardHits {
+		if row < hit.Row || row >= hit.Row+hit.H {
+			continue
+		}
+		if m.content.Mode() == content.ModeInsert {
+			m.content.ExitInsert()
+			m.content.CommitChange()
+		}
+		switch hit.Kind {
+		case preview.HitStatus:
+			return m.openStatusPicker(), true
+		case preview.HitNoteLink:
+			return m.followHit(hit), true
+		}
+	}
+	return nil, true
 }
 
 // pressRendered does, in the reading view, what the preview does for a press

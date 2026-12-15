@@ -166,3 +166,62 @@ func TestNoteCardRendersOnceWithColumnsBlock(t *testing.T) {
 		t.Fatalf("card rendered %d times, want 1:\n%s", n, ansi.Strip(out))
 	}
 }
+
+func TestCardRowsNarrowAndEmpty(t *testing.T) {
+	th := theme.DefaultTheme()
+
+	if rows, hits := preview.CardRows(nil, 60, th); len(rows) != 0 || len(hits) != 0 {
+		t.Fatalf("nil card -> (%d rows, %d hits), want (0, 0)", len(rows), len(hits))
+	}
+	if rows, hits := preview.CardRows(&preview.NoteCard{}, 60, th); len(rows) != 0 || len(hits) != 0 {
+		t.Fatalf("empty card -> (%d rows, %d hits), want (0, 0)", len(rows), len(hits))
+	}
+
+	card := &preview.NoteCard{
+		Status:    core.StatusActive,
+		Progress:  core.Progress{Done: 2, Total: 4},
+		UpdatedAt: time.Now().Add(-2 * time.Hour),
+		Created:   "2026-12-01",
+		Backlinks: []preview.CardBacklink{
+			{ID: "alpha.md", Title: "A Very Long Linked Note Title That Must Truncate", Line: 3, Status: core.StatusCompleted, Progress: core.Progress{Done: 3, Total: 3}},
+			{ID: "beta.md", Title: "Beta", Line: 1, Status: core.StatusActive, Progress: core.Progress{Done: 1, Total: 2}},
+		},
+	}
+
+	// Normal width: includes Status hit and NoteLink hits, bar + numbers.
+	rows, hits := preview.CardRows(card, 64, th)
+	if len(rows) == 0 {
+		t.Fatalf("expected non-empty rows")
+	}
+	var gotStatus, gotLinks int
+	for _, h := range hits {
+		switch h.Kind {
+		case preview.HitStatus:
+			gotStatus++
+		case preview.HitNoteLink:
+			gotLinks++
+		}
+	}
+	if gotStatus != 1 || gotLinks != 2 {
+		t.Fatalf("hits = (status=%d, links=%d), want (1, 2)", gotStatus, gotLinks)
+	}
+
+	// Narrow widths including < 20 columns: must not panic and must not overflow width.
+	for _, w := range []int{40, 26, 18, 14, 10} {
+		t.Run(fmt.Sprintf("width_%d", w), func(t *testing.T) {
+			r, h := preview.CardRows(card, w, th)
+			if len(r) == 0 || len(h) != 3 {
+				t.Fatalf("width %d: got %d rows, %d hits; want >0 rows, 3 hits", w, len(r), len(h))
+			}
+			for i, row := range r {
+				if rw := ansi.StringWidth(row); rw > w {
+					t.Fatalf("width %d: row %d width=%d exceeds %d: %q", w, i, rw, w, ansi.Strip(row))
+				}
+			}
+			joined := ansi.Strip(strings.Join(r, "\n"))
+			if w < 20 && strings.Contains(joined, "▰") {
+				t.Fatalf("width %d: progress bar should be dropped at narrow width:\n%s", w, joined)
+			}
+		})
+	}
+}

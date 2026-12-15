@@ -164,6 +164,23 @@ func (m *Model) SetWideWidth(n int) {
 	m.fitText()
 }
 
+// SetHeader installs read-only rows drawn above line 1 in the editor textarea.
+func (m *Model) SetHeader(rows []string) {
+	m.textarea.SetHeader(rows)
+}
+
+// HeaderAt reports whether viewport row y falls on a read-only header row,
+// returning its 0-based index into the header slice.
+func (m Model) HeaderAt(y int) (int, bool) {
+	return m.textarea.HeaderAt(y)
+}
+
+// TextWidth returns the usable text width of the editor textarea (excluding
+// prompt margin and line-number gutter).
+func (m Model) TextWidth() int {
+	return m.textarea.Width()
+}
+
 // SetPage loads a document into the editor. draft marks an unsaved buffer
 // that has no file yet.
 func (m *Model) SetPage(p core.Page) {

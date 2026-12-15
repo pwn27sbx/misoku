@@ -514,3 +514,32 @@ func TestTemplatesDirIsReadAndSurvivesASave(t *testing.T) {
 		t.Fatalf("templates_dir after a save = %q", c.TemplatesDir)
 	}
 }
+
+func TestEditorCardEnabledDefaultAndOverride(t *testing.T) {
+	var def config.Config
+	if !def.EditorCardEnabled() {
+		t.Fatalf("EditorCardEnabled() default = false, want true")
+	}
+
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"editor_card": false}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.EditorCardEnabled() {
+		t.Fatalf("EditorCardEnabled() with editor_card=false = true, want false")
+	}
+	if err := config.Save(path, c); err != nil {
+		t.Fatal(err)
+	}
+	reloaded, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reloaded.EditorCardEnabled() {
+		t.Fatalf("EditorCardEnabled() after save/reload = true, want false")
+	}
+}
