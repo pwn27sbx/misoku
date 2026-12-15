@@ -188,3 +188,57 @@ func TestViewChooserPaletteReopensAndESAndTransparent(t *testing.T) {
 		t.Fatalf("ES chooser missing localized copy:\n%s", esView)
 	}
 }
+
+func TestViewChooserFitsWidthAt60And76(t *testing.T) {
+	store, cfgPath := newChooserVault(t)
+	for _, w := range []int{76, 60} {
+		t.Run(strings.Repeat("w", 0)+string(rune('0'+w/10))+string(rune('0'+w%10)), func(t *testing.T) {
+			h := newHarnessSize(t, w, 38, store, app.WithConfigPath(cfgPath), app.WithChooseView(true))
+			v := ansi.Strip(h.m.View())
+			for i, line := range strings.Split(v, "\n") {
+				if lw := ansi.StringWidth(line); lw > w {
+					t.Errorf("width %d: row %d overflows (%d > %d): %q", w, i, lw, w, line)
+				}
+			}
+			// Every one of the 4 cards must have both left and right rounded borders intact.
+			if n := strings.Count(v, "╮"); n < 4 {
+				t.Errorf("width %d: right borders clipped (found %d '╮', want >= 4):\n%s", w, n, v)
+			}
+			if n := strings.Count(v, "╯"); n < 4 {
+				t.Errorf("width %d: bottom-right borders clipped (found %d '╯', want >= 4):\n%s", w, n, v)
+			}
+			// Narrow miniatures must show meaningful content (tasks, heading, status), not empty shells.
+			for _, want := range []string{"Release Notes", "Active", "Sync engine", "View chooser"} {
+				if !strings.Contains(v, want) {
+					t.Errorf("width %d: narrow chooser missing %q:\n%s", w, want, v)
+				}
+			}
+		})
+	}
+}
+
+func TestViewChooserWideMiniaturesComplete(t *testing.T) {
+	store, cfgPath := newChooserVault(t)
+	h := newHarnessSize(t, 120, 36, store, app.WithConfigPath(cfgPath), app.WithChooseView(true))
+	v := ansi.Strip(h.m.View())
+	// At 120x36 wide, Mixed miniature must show heading, status/progress, BOTH tasks, and Roadmap link.
+	for _, want := range []string{"▾ Release Notes", "Active ▾", "1 of 2 tasks", "Sync engine", "View chooser", "Roadmap"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("wide 120x36 chooser missing %q:\n%s", want, v)
+		}
+	}
+	// Mixed miniature specifically (left column) must contain both tasks and Roadmap.
+	var leftHalf strings.Builder
+	for _, line := range strings.Split(v, "\n") {
+		if len(line) > 0 {
+			leftHalf.WriteString(ansi.Truncate(line, 60, ""))
+			leftHalf.WriteByte('\n')
+		}
+	}
+	lh := leftHalf.String()
+	for _, want := range []string{"Sync engine", "View chooser", "Roadmap"} {
+		if !strings.Contains(lh, want) {
+			t.Errorf("wide 120x36 Mixed miniature (left half) missing %q:\n%s", want, lh)
+		}
+	}
+}

@@ -33,6 +33,10 @@ See [[Roadmap]].
 | --- | --- |
 | Core | Ready |`
 
+const chooserNarrowSample = `# Release Notes
+- [x] Sync engine
+- [ ] View chooser`
+
 type chooserOption struct {
 	value    string
 	shortcut string
@@ -222,28 +226,29 @@ func (c *viewChooser) view(m *Model) string {
 	subSt := lipgloss.NewStyle().Foreground(th.GreyFg2)
 	footSt := lipgloss.NewStyle().Foreground(th.GreyFg2)
 
+	maxLine := max(w-4, 20)
 	header := strings.Join([]string{
-		brandSt.Render("󱗞  MISOKU"),
-		titleSt.Render(i18n.T(i18n.AppViewChooserTitle)),
-		subSt.Render(i18n.T(i18n.AppViewChooserSub)),
+		brandSt.Render(ui.Truncate("󱗞  MISOKU", maxLine)),
+		titleSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserTitle), maxLine)),
+		subSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserSub), maxLine)),
 	}, "\n")
 	headerH := 3
 
-	footerText := footSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserFoot), max(w-4, 20)))
-	hintsText := subSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserHints), max(w-4, 20)))
+	footerText := footSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserFoot), maxLine))
+	hintsText := subSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserHints), maxLine))
 	footerBlock := footerText + "\n" + hintsText
 	footerH := 2
 
-	availH := max(h-headerH-footerH-4, 8)
+	availH := max(h-headerH-footerH-2, 8)
 	var grid string
 	var gridW, gridH int
 
 	if c.wide {
-		gridW = min(w-4, 112)
+		gridW = min(w-4, 114)
 		gapX := 2
 		cardW := max((gridW-gapX)/2, 36)
 		gridW = cardW*2 + gapX
-		cardH := max((availH-1)/2, 9)
+		cardH := max((availH-1)/2, 10)
 		miniH := max(cardH-4, 4)
 
 		var cards [4]string
@@ -267,13 +272,10 @@ func (c *viewChooser) view(m *Model) string {
 		c.rects[2] = chooserRect{x0: padLeft, y0: gridY + row0H + 1, x1: padLeft + cardW, y1: gridY + row0H + 1 + row1H}
 		c.rects[3] = chooserRect{x0: padLeft + cardW + gapX, y0: gridY + row0H + 1, x1: padLeft + gridW, y1: gridY + row0H + 1 + row1H}
 	} else {
-		gridW = min(w-2, 80)
-		cardW := max(gridW, 40)
+		cardW := min(max(w-4, 40), 76)
 		gridW = cardW
-		miniH := max((availH-16)/4, 2)
-		if miniH > 4 {
-			miniH = 4
-		}
+		// Each narrow card has 4 chrome lines (top border, head, desc, bottom border).
+		miniH := min(max((availH-16)/4, 2), 4)
 
 		var cards [4]string
 		var heights [4]int
@@ -313,13 +315,6 @@ func (c *viewChooser) renderCard(idx, cardW, miniH int, th theme.Theme) string {
 		BorderForeground(borderCol).
 		Padding(0, 1).
 		Width(cardW - 2)
-	if th.Bg != "" {
-		bg := th.DarkerBg
-		if selected {
-			bg = th.Bg2
-		}
-		cardStyle = cardStyle.Background(bg)
-	}
 
 	numSt := lipgloss.NewStyle().Bold(true).Foreground(th.GreyFg2)
 	nameSt := lipgloss.NewStyle().Bold(true).Foreground(th.Fg)
@@ -349,10 +344,19 @@ func (c *viewChooser) renderCard(idx, cardW, miniH int, th theme.Theme) string {
 func (c *viewChooser) renderMiniature(kind string, w, h int, th theme.Theme) string {
 	switch kind {
 	case "mixed":
+		if !c.wide {
+			return renderMixedNarrowMiniature(w, h, th)
+		}
 		return renderMixedMiniature(w, h, th)
 	case "split":
+		if !c.wide {
+			return renderSplitNarrowMiniature(w, h, th)
+		}
 		return renderSplitMiniature(w, h, th)
 	case "editor":
+		if !c.wide {
+			return renderEditorNarrowMiniature(w, h, th)
+		}
 		return renderEditorMiniature(w, h, th)
 	default:
 		return renderRichDescription(w, h, th)
@@ -380,14 +384,13 @@ func sampleCalendarView() preview.CalendarView {
 
 func clampLines(raw string, w, h int) string {
 	lines := strings.Split(strings.TrimRight(raw, "\n"), "\n")
-	// Drop empty leading lines so compact miniatures use every row well.
-	for len(lines) > 0 && strings.TrimSpace(ansi.Strip(lines[0])) == "" {
-		lines = lines[1:]
-	}
 	out := make([]string, 0, h)
 	for _, l := range lines {
 		if len(out) >= h {
 			break
+		}
+		if strings.TrimSpace(ansi.Strip(l)) == "" {
+			continue
 		}
 		if ansi.StringWidth(l) > w {
 			l = ansi.Truncate(l, w, "…")
@@ -397,12 +400,117 @@ func clampLines(raw string, w, h int) string {
 	for len(out) < h {
 		out = append(out, "")
 	}
+	// Avoid leaving a dangling table top border as the very last clipped row.
+	if len(out) > 0 && strings.HasPrefix(strings.TrimSpace(ansi.Strip(out[len(out)-1])), "┌") {
+		out[len(out)-1] = ""
+	}
 	return strings.Join(out, "\n")
+}
+
+func compactStatusSummary(w int, th theme.Theme) string {
+	g, col, _ := ui.StatusGlyph(core.StatusActive, th)
+	status := lipgloss.NewStyle().Foreground(col).Render(g) + " " + lipgloss.NewStyle().Foreground(th.Fg).Bold(true).Render("Active ▾")
+	pb := ui.ProgressBar(1, 2, 4, th)
+	if w < 30 {
+		pb = ui.ProgressBar(1, 2, 0, th)
+	}
+	line := status + "  " + pb
+	if ansi.StringWidth(line) > w {
+		line = ansi.Truncate(line, w, "…")
+	}
+	return line
 }
 
 func renderMixedMiniature(w, h int, th theme.Theme) string {
 	compiled, _ := preview.CompileHits(chooserSampleMarkdown, th, w, "", sampleCalendarView())
 	return clampLines(compiled, w, h)
+}
+
+func renderMixedNarrowMiniature(w, h int, th theme.Theme) string {
+	compiled, _ := preview.CompileHits(chooserNarrowSample, th, w, "", preview.CalendarView{})
+	var body []string
+	for _, l := range strings.Split(compiled, "\n") {
+		plain := strings.TrimSpace(ansi.Strip(l))
+		if plain == "" || strings.Trim(plain, "━─") == "" {
+			continue
+		}
+		if ansi.StringWidth(l) > w {
+			l = ansi.Truncate(l, w, "…")
+		}
+		body = append(body, l)
+	}
+	// Row 0: compiled heading; Row 1: compact status/progress; Rows 2..: compiled tasks.
+	out := make([]string, 0, h)
+	if len(body) > 0 {
+		out = append(out, body[0])
+	}
+	out = append(out, compactStatusSummary(w, th))
+	for i := 1; i < len(body) && len(out) < h; i++ {
+		out = append(out, body[i])
+	}
+	for len(out) < h {
+		out = append(out, "")
+	}
+	return strings.Join(out[:h], "\n")
+}
+
+func renderSplitNarrowMiniature(w, h int, th theme.Theme) string {
+	leftW := max((w-3)/2, 12)
+	rightW := max(w-leftW-3, 12)
+	rows := min(h, 3)
+
+	leftLines := renderHighlightedLines(chooserNarrowSample, leftW, rows, th)
+	for len(leftLines) < rows {
+		leftLines = append(leftLines, "")
+	}
+	rightRaw, _ := preview.CompileHits(chooserNarrowSample, th, rightW, "", preview.CalendarView{})
+	var rightLines []string
+	for _, l := range strings.Split(rightRaw, "\n") {
+		plain := strings.TrimSpace(ansi.Strip(l))
+		if plain == "" || strings.Trim(plain, "━─") == "" {
+			continue
+		}
+		if ansi.StringWidth(l) > rightW {
+			l = ansi.Truncate(l, rightW, "…")
+		}
+		rightLines = append(rightLines, l)
+		if len(rightLines) >= rows {
+			break
+		}
+	}
+	for len(rightLines) < rows {
+		rightLines = append(rightLines, "")
+	}
+
+	div := lipgloss.NewStyle().Foreground(th.Line).Render(" │ ")
+	out := make([]string, 0, h)
+	for i := range rows {
+		l := leftLines[i]
+		if lw := ansi.StringWidth(l); lw < leftW {
+			l += strings.Repeat(" ", leftW-lw)
+		}
+		out = append(out, l+div+rightLines[i])
+	}
+	for len(out) < h {
+		out = append(out, "")
+	}
+	// Avoid leaving a dangling table top border as the very last clipped row.
+	if len(out) > 0 && strings.HasPrefix(strings.TrimSpace(ansi.Strip(out[len(out)-1])), "┌") {
+		out[len(out)-1] = ""
+	}
+	return strings.Join(out, "\n")
+}
+
+func renderEditorNarrowMiniature(w, h int, th theme.Theme) string {
+	out := make([]string, 0, h)
+	cardLine := "   " + compactStatusSummary(max(w-3, 12), th)
+	out = append(out, cardLine)
+	rawLines := renderHighlightedLines(chooserNarrowSample, w, max(h-1, 0), th)
+	out = append(out, rawLines...)
+	for len(out) < h {
+		out = append(out, "")
+	}
+	return strings.Join(out[:h], "\n")
 }
 
 func renderHighlightedLines(text string, w, maxLines int, th theme.Theme) []string {
@@ -519,6 +627,10 @@ func renderRichDescription(w, h int, th theme.Theme) string {
 	}
 	for len(out) < h {
 		out = append(out, "")
+	}
+	// Avoid leaving a dangling table top border as the very last clipped row.
+	if len(out) > 0 && strings.HasPrefix(strings.TrimSpace(ansi.Strip(out[len(out)-1])), "┌") {
+		out[len(out)-1] = ""
 	}
 	return strings.Join(out, "\n")
 }
