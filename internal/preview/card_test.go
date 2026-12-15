@@ -153,3 +153,16 @@ func TestNoteCardVariantAAndQuietDefault(t *testing.T) {
 		}
 	})
 }
+
+// TestNoteCardRendersOnceWithColumnsBlock pins that a columns block, whose
+// columns are compiled as separate sub-documents, never repeats the card
+// under each column's heading.
+func TestNoteCardRendersOnceWithColumnsBlock(t *testing.T) {
+	th := theme.DefaultTheme()
+	md := "# Project\n\nIntro.\n\n~~~columns\n### 497 commits\nOne.\n+++\n### 48 releases\nTwo.\n+++\n### 22 plans\nThree.\n~~~\n\n- [x] a\n- [ ] b\n"
+	card := &preview.NoteCard{Status: core.StatusActive, Progress: core.Progress{Done: 1, Total: 2}, UpdatedAt: time.Now()}
+	out, _ := preview.CompileHits(md, th, 100, "", preview.CalendarView{Card: card})
+	if n := strings.Count(ansi.Strip(out), "Status"); n != 1 {
+		t.Fatalf("card rendered %d times, want 1:\n%s", n, ansi.Strip(out))
+	}
+}

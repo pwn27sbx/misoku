@@ -121,7 +121,10 @@ func (c *compiler) columns(code []string) {
 	base := len(c.out)
 	var cols [][]string
 	for i, p := range parts {
-		out, hits := CompileHits(strings.Join(p.lines, "\n"), c.st.th, colW, c.baseDir, c.cal)
+		// A column is part of the note, not a note: it never gets the note card.
+		colCal := c.cal
+		colCal.Card = nil
+		out, hits := CompileHits(strings.Join(p.lines, "\n"), c.st.th, colW, c.baseDir, colCal)
 		x := i * (colW + columnGap)
 		if stacked {
 			x = 0

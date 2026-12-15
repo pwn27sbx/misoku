@@ -73,7 +73,7 @@ func (l *layouter) noteCard(card *NoteCard) {
 			l.emit(Item{Kind: ItemText, X: barX + filled, Y: l.y, W: empty + 1, H: 1, Text: strings.Repeat("▱", empty), SizePx: size, Color: l.pal.Muted, BaselinePx: base})
 		}
 		tasksLabel := i18n.T(i18n.PreviewCardTasks, card.Progress.Done, card.Progress.Total)
-		l.emit(Item{Kind: ItemText, X: barX + 5, Y: l.y, W: max(valW-5, 4), H: 1, Text: tasksLabel, SizePx: size, Bold: true, Color: pCol, BaselinePx: base})
+		l.emit(Item{Kind: ItemText, X: barX + 6, Y: l.y, W: max(valW-6, 4), H: 1, Text: tasksLabel, SizePx: size, Bold: true, Color: pCol, BaselinePx: base})
 		l.y++
 	}
 
