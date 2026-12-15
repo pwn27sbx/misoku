@@ -1,8 +1,8 @@
-# Rich reading view
+# Rich view
 
 `:rich` (or `Space V`) draws the active note as a page of pixels over the
-terminal's graphics protocol, behind rows of placeholder cells, with the text
-reading view as the fallback everywhere. This document is the user-facing map;
+terminal's graphics protocol, behind rows of placeholder cells, with the mixed
+view as the fallback everywhere. This document is the user-facing map;
 `docs/rich-contracts.md` is the internal seam between the packages.
 
 ## Pipeline

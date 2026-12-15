@@ -984,7 +984,7 @@
         { "text": "Añade una tabla de tres columnas: día, plan, coste", "ids": [], "check": { "kind": "none" } },
         { "text": "Enlaza el bloque total de Presupuesto", "ids": [], "check": { "kind": "none" } },
         { "text": "Añade un tablero con una tarjeta en Pendiente", "ids": [], "check": { "kind": "none" } },
-        { "text": "Revisa todo en la vista de lectura", "ids": [], "check": { "kind": "none" } }
+        { "text": "Revisa todo en la vista mixta", "ids": [], "check": { "kind": "none" } }
       ]
     }
   ]

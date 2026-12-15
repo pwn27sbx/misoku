@@ -75,7 +75,7 @@ Sleep 300ms
 Type "gd"
 Sleep 2.5s
 
-# Reading view: only the preview, full width (space p).
+# Mixed view: rendered and editable, full width (space p).
 Type " p"
 Sleep 3s
 

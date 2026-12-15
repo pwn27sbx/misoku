@@ -4,7 +4,7 @@
 
 A fast, keyboard-first Markdown notebook for your terminal. Plain `.md` files, optional git sync, zero lock-in.
 
-<img src="docs/demo.gif" alt="Misoku in a terminal: finding a note, editing with live preview and [[wiki links]], following a link, and switching to reading view" width="900">
+<img src="docs/demo.gif" alt="Misoku in a terminal: finding a note, editing with live preview and [[wiki links]], following a link, and switching to mixed view" width="900">
 
 </div>
 
@@ -70,7 +70,7 @@ misoku paste-image            # save clipboard image under ./assets
 
 ## Highlights
 
-- **Two full-width views + split:** `space p` toggles editable Reading view (live rendered blocks, click checkboxes/boards/tables), `space r` toggles full-width Markdown editor, both toggle back to split view.
+- **Two full-width views + split:** `space p` toggles Mixed view (rendered and editable blocks, click checkboxes/boards/tables), `space r` toggles full-width Markdown editor, both toggle back to split view.
 - **Fast search & filters:** `ctrl+p` / `f` opens the non-blocking finder with fuzzy filenames, async full-text search, and qualifiers (`status:active tag:go folder:Projects`).
 - **Links & graphs:** `[[wiki links]]` with inline completion, target status and task-progress badges, heading/block links and embeds, automatic link updates on rename, local graph (`space g`), global vault graph (`space G`), and unlinked mentions.
 - **Task progress & flow:** live task progress bars (`▰▰▰▱ 3/4`) in the sidebar and dashboard, quick status picker (`space o s`, digits `1–5`, letters `n/a/h/c/d`, or sidebar row), top-of-note metadata card with clickable status and backlinks, clickable 1-column heading minimap, and out-of-vault MCP agent activity indicator.

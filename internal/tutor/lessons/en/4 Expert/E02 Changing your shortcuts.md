@@ -10,7 +10,7 @@ Changes are read at startup. Save the file, close Misoku and open it again to tr
 
 ## Your turn
 
-1. In `config.json`, inside `keys`, give `reading_view` another key, for example `z`: `"reading_view": ["space p", "z"]`. Restart and check that `z` opens the reading view.
+1. In `config.json`, inside `keys`, give `reading_view` another key, for example `z`: `"reading_view": ["space p", "z"]`. Restart and check that `z` opens the mixed view.
 2. Give another action, for example `export_pdf`, the value `[]` and check that it stops responding to its key even though it is still in the palette.
 
 If the JSON has an extra comma, Misoku starts with the factory shortcuts and warns you in `:messages`; the next lesson is about exactly those warnings.

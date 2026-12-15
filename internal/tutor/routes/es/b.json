@@ -549,11 +549,11 @@
     },
     {
       "id": "B21",
-      "title": "Vista de lectura y vista de editor",
+      "title": "Vista mixta y vista de editor",
       "file": "B21 Leer sin editar.md",
       "steps": [
         {
-          "text": "Pulsa space p: vista de lectura, dibujada y editable",
+          "text": "Pulsa space p: vista mixta, dibujada y editable",
           "ids": ["VIEW-02"],
           "check": { "kind": "action", "event": "reading_view" }
         },
@@ -588,7 +588,7 @@
       "steps": [
         {
           "text": "Pulsa /, escribe hotel y Enter; repite en lectura",
-          "hint": "la búsqueda también va en la vista de lectura",
+          "hint": "la búsqueda también va en la vista mixta",
           "ids": ["NEW-13"],
           "check": { "kind": "action", "event": "search_hit", "value": "hotel" }
         },
@@ -714,7 +714,7 @@
           "check": { "kind": "none" }
         },
         {
-          "text": "Pasa a la vista de lectura con space p",
+          "text": "Pasa a la vista mixta con space p",
           "ids": [],
           "check": { "kind": "none" }
         }

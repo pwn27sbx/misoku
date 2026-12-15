@@ -11,7 +11,7 @@ The right thing is to use the new names; the old ones are there only so that wha
 ## Your turn
 
 1. Give the same key to two actions, restart and read the warning at startup and in `:messages`.
-2. In `keys`, use the old names `reading_mode` and `toggle_preview` and check that they turn on the reading view and the editor.
+2. In `keys`, use the old names `reading_mode` and `toggle_preview` and check that they turn on the mixed view and the editor.
 
 
 

@@ -53,7 +53,7 @@ Vim editing keys (`hjkl`, `w`, `dd`, …) are not configurable.
 | `next_tab` / `prev_tab` | `]`, `L`, `space tab` / `[`, `H`, `space shift+tab` | Switch tabs |
 | `go_back` | `ctrl+o` | Jump back to previous note/line in tab |
 | `close_tab` | `space x` | Close tab |
-| `reading_view` | `space p` | Full-width editable Reading view (toggles back to split) |
+| `reading_view` | `space p` | Full-width Mixed view: rendered and editable (toggles back to split) |
 | `editor_view` | `space r` | Full-width Markdown Editor view (toggles back to split) |
 | `export_pdf` | `space P` | Export open note to PDF (`:export`) |
 | `themes` | `space t` | Theme picker |
@@ -90,10 +90,10 @@ Vim editing keys (`hjkl`, `w`, `dd`, …) are not configurable.
 | `explorer.insert` | `i`, `I`, `a`, `A`, `o`, `O` | Open folder editor directly in edit action |
 | `explorer.file_manager` | `M` | Open vault in Neovim `mini.files` (if installed) |
 
-## Rich reading view
+## Rich view
 
 `:rich` or `Space V` draws the note as a page: real fonts, maths and Mermaid
-diagrams as pictures. Without Kitty graphics the text reading view stays.
+diagrams as pictures. Without Kitty graphics the mixed view stays.
 
 | Key | What it does |
 | --- | --- |

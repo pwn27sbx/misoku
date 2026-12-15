@@ -10,6 +10,6 @@ Este desafío no comprueba nada: se trata de escribir un plan de viaje con las f
 2. Añade una tabla de tres columnas: día, plan y coste.
 3. Crea la nota `Presupuesto`, marca un párrafo con `^total` y enlaza ese bloque desde `Viaje a la costa`.
 4. Añade un tablero a la nota con una tarjeta en `Pendiente`.
-5. Revisa todo en la vista de lectura con `space p`.
+5. Revisa todo en la vista mixta con `space p`.
 
 Siguiente: [[A00 Avanzado]]

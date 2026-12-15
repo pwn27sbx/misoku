@@ -40,7 +40,7 @@ Misoku uses vim's modes. In NORMAL every letter is a command; to type you enter 
 18. [[B18 Quotes and divider]] — `>` and `---`
 19. [[B19 Your first linked note]] — `[[`
 20. [[B20 Follow a link]] — `gd`, `gx`, `Enter`, the mouse and `ctrl+o` to go back
-21. [[B21 Read without editing]] — reading view and editor view: `space p` and `space r`
+21. [[B21 Read without editing]] — mixed view and editor view: `space p` and `space r`
 22. [[B22 Search inside the note]] — `/`, `n`, `N`
 23. [[B23 Paste and make mistakes]] — `ctrl+v` and errors
 24. [[B24 The Misoku home screen]] — `space d`

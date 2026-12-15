@@ -9,7 +9,7 @@ This challenge checks nothing: there are no steps to pass, just a note to build.
 1. Create a new note with `space n`, save it as `Shopping list` and write a heading and three tasks.
 2. Check off one task with `space o c` and remove the checkbox from another with `space o C`.
 3. Add a link `[[Market]]` to the shopping note.
-4. Switch to reading view with `space p` and review the list.
+4. Switch to mixed view with `space p` and review the list.
 
 ## Review
 

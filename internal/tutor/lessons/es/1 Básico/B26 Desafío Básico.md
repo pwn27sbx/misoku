@@ -9,7 +9,7 @@ Este desafío no comprueba nada: no hay pasos que superar, solo una nota que con
 1. Crea una nota nueva con `space n`, guarda `Lista de compras` y escribe un título y tres tareas.
 2. Marca una tarea con `space o c` y desmarca otra con `space o C`.
 3. Añade un enlace `[[Mercado]]` a la nota del mercado.
-4. Pasa a la vista de lectura con `space p` y revisa la lista.
+4. Pasa a la vista mixta con `space p` y revisa la lista.
 
 ## Repaso
 

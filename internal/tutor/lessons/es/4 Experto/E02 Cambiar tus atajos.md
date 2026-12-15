@@ -10,7 +10,7 @@ Los cambios se leen al arrancar. Guarda el archivo, cierra Misoku y vuelve a abr
 
 ## Tu turno
 
-1. En `config.json`, dentro de `keys`, dale otra tecla a `reading_view`, por ejemplo `z`: `"reading_view": ["space p", "z"]`. Reinicia y comprueba que `z` abre la vista de lectura.
+1. En `config.json`, dentro de `keys`, dale otra tecla a `reading_view`, por ejemplo `z`: `"reading_view": ["space p", "z"]`. Reinicia y comprueba que `z` abre la vista mixta.
 2. A otra acción, por ejemplo `export_pdf`, ponle `[]` y comprueba que deja de responder a su tecla aunque siga en la paleta.
 
 Si el JSON tiene una coma de más, Misoku arranca con los atajos de fábrica y avisa en `:messages`; la lección siguiente trata justo de esos avisos.

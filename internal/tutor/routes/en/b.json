@@ -549,11 +549,11 @@
     },
     {
       "id": "B21",
-      "title": "Reading view and editor view",
+      "title": "Mixed view and editor view",
       "file": "B21 Read without editing.md",
       "steps": [
         {
-          "text": "Press space p: reading view, rendered and editable",
+          "text": "Press space p: mixed view, rendered and editable",
           "ids": ["VIEW-02"],
           "check": { "kind": "action", "event": "reading_view" }
         },
@@ -569,13 +569,13 @@
           "check": { "kind": "action", "event": "split_view" }
         },
         {
-          "text": "In reading view, watch the markers hide",
+          "text": "In mixed view, watch the markers hide",
           "hint": "space p again; the cursor's block stays rendered too",
           "ids": ["VIEW-05"],
           "check": { "kind": "action", "event": "reading_view", "value": "concealed" }
         },
         {
-          "text": "In reading view, look at headings, lists, quotes, tables",
+          "text": "In mixed view, look at headings, lists, quotes, tables",
           "ids": ["PRV-01"],
           "check": { "kind": "action", "event": "preview_rendered" }
         }
@@ -587,8 +587,8 @@
       "file": "B22 Search inside the note.md",
       "steps": [
         {
-          "text": "Press /, type hotel and Enter; repeat in reading view",
-          "hint": "search works in reading view too",
+          "text": "Press /, type hotel and Enter; repeat in mixed view",
+          "hint": "search works in mixed view too",
           "ids": ["NEW-13"],
           "check": { "kind": "action", "event": "search_hit", "value": "hotel" }
         },
@@ -714,7 +714,7 @@
           "check": { "kind": "none" }
         },
         {
-          "text": "Switch to reading view with space p",
+          "text": "Switch to mixed view with space p",
           "ids": [],
           "check": { "kind": "none" }
         }

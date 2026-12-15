@@ -98,7 +98,7 @@ func TestLeaderGuideGroupsTheFollowingKeys(t *testing.T) {
 	cases := map[string]string{
 		"New note":               "NOTE",
 		"Export note":            "NOTE",
-		"Reading view":           "VIEW",
+		"Mixed view":             "VIEW",
 		"Themes":                 "VIEW",
 		"Focus / close explorer": "GO",
 		"Home screen":            "GO",

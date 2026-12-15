@@ -984,7 +984,7 @@
         { "text": "Add a three-column table: day, plan, cost", "ids": [], "check": { "kind": "none" } },
         { "text": "Link the total block of Budget", "ids": [], "check": { "kind": "none" } },
         { "text": "Add a board with a card in Pending", "ids": [], "check": { "kind": "none" } },
-        { "text": "Go over everything in the reading view", "ids": [], "check": { "kind": "none" } }
+        { "text": "Go over everything in the mixed view", "ids": [], "check": { "kind": "none" } }
       ]
     }
   ]

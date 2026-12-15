@@ -11,7 +11,7 @@ Lo correcto es usar los nombres nuevos; los viejos están solo para no romper lo
 ## Tu turno
 
 1. Da la misma tecla a dos acciones, reinicia y lee el aviso al arrancar y en `:messages`.
-2. En `keys`, usa los nombres viejos `reading_mode` y `toggle_preview` y comprueba que activan la vista de lectura y el editor.
+2. En `keys`, usa los nombres viejos `reading_mode` y `toggle_preview` y comprueba que activan la vista mixta y el editor.
 
 
 

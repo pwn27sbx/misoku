@@ -423,8 +423,8 @@ func TestHelpListsBothViews(t *testing.T) {
 	h := openNote(t)
 	h.keys("?")
 	v := h.view()
-	if !strings.Contains(v, "SPC p") || !strings.Contains(v, "Reading view") {
-		t.Fatalf("the help should list the reading view:\n%s", v)
+	if !strings.Contains(v, "SPC p") || !strings.Contains(v, "Mixed view") {
+		t.Fatalf("the help should list the mixed view:\n%s", v)
 	}
 	if !strings.Contains(v, "SPC r") || !strings.Contains(v, "Editor view") {
 		t.Fatalf("the help should list the editor view:\n%s", v)
