@@ -37,8 +37,10 @@ type indexEntry struct {
 	unresolved []UnresolvedLink
 	stale      bool // refs changed since they were last resolved
 
-	tags   []string // as Tags lists them; replaced, never changed in place
-	status NoteStatus
+	tags       []string // as Tags lists them; replaced, never changed in place
+	status     NoteStatus
+	tasksDone  int
+	tasksTotal int
 }
 
 // UnresolvedLink is a wiki link to a note that doesn't exist yet.
@@ -202,7 +204,8 @@ func newIndexEntry(id, content string, stamp time.Time) *indexEntry {
 	if f, ok := fm.Get("status"); ok {
 		status = ParseStatus(f.Value)
 	}
-	return &indexEntry{stamp: stamp, refs: refs, stale: true, tags: tagsOf(fm), status: status}
+	done, total := countTasksInBody(fm.Body)
+	return &indexEntry{stamp: stamp, refs: refs, stale: true, tags: tagsOf(fm), status: status, tasksDone: done, tasksTotal: total}
 }
 
 func sameNoteIDs(a, b []Page) bool {
@@ -401,6 +404,27 @@ func (x *LinkIndex) Statuses() map[string]NoteStatus {
 	for _, p := range x.notes {
 		if e := x.entry(p.ID); e != nil && e.status != StatusNone {
 			out[p.ID] = e.status
+		}
+	}
+	return out
+}
+
+// Progress returns the completed and total task counts of note id; (0, 0) for
+// a note without tasks, unknown, unread, or excluded.
+func (x *LinkIndex) Progress(id string) (done, total int) {
+	if e := x.entry(id); e != nil {
+		return e.tasksDone, e.tasksTotal
+	}
+	return 0, 0
+}
+
+// Progresses maps the ID of every note that has at least one task to its
+// completed and total counts.
+func (x *LinkIndex) Progresses() map[string]Progress {
+	out := map[string]Progress{}
+	for _, p := range x.notes {
+		if e := x.entry(p.ID); e != nil && e.tasksTotal > 0 {
+			out[p.ID] = Progress{Done: e.tasksDone, Total: e.tasksTotal}
 		}
 	}
 	return out

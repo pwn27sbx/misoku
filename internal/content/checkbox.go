@@ -132,50 +132,16 @@ func (m *Model) completeTypedBox(k tea.KeyMsg) {
 	m.textarea.InsertString(" ] ")
 }
 
-// fenceRun is the character and length of the fence run text opens with,
-// or 0 when text is not a fence.
-func fenceRun(text string) (byte, int) {
-	if text == "" || (text[0] != '`' && text[0] != '~') {
-		return 0, 0
-	}
-	n := 1
-	for n < len(text) && text[n] == text[0] {
-		n++
-	}
-	if n < 3 {
-		return 0, 0
-	}
-	return text[0], n
-}
-
 // inFence reports whether row sits inside a fenced code block, or opens
 // one.
 func inFence(rowText func(int) string, row int) bool {
-	return fencedRows(rowText, row+1)[row]
+	return core.InFence(rowText, row)
 }
 
 // fencedRows reports, for each of the first n rows, whether it sits inside
-// a fenced code block or opens one. A fence closes only on its own
-// character, with a run at least as long as the opening one and nothing
-// after it (CommonMark).
+// a fenced code block or opens one.
 func fencedRows(rowText func(int) string, n int) []bool {
-	fenced := make([]bool, n)
-	var open byte
-	openLen := 0
-	for r := range n {
-		t := strings.TrimSpace(rowText(r))
-		c, k := fenceRun(t)
-		fenced[r] = open != 0 || c != 0
-		switch {
-		case open != 0:
-			if c == open && k >= openLen && strings.TrimSpace(t[k:]) == "" {
-				open = 0
-			}
-		case c != 0:
-			open, openLen = c, k
-		}
-	}
-	return fenced
+	return core.FencedRows(rowText, n)
 }
 
 // backtickRun is the start and length of the first run of backticks at or

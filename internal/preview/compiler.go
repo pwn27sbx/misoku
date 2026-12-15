@@ -1,20 +1,21 @@
 package preview
 
 import (
-	"github.com/pwn27sbx/misoku/internal/i18n"
-	"github.com/pwn27sbx/misoku/internal/ui"
 	"regexp"
 	"sort"
 	"strings"
 
+	"github.com/pwn27sbx/misoku/internal/core"
+	"github.com/pwn27sbx/misoku/internal/i18n"
 	"github.com/pwn27sbx/misoku/internal/theme"
+	"github.com/pwn27sbx/misoku/internal/ui"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
 
 var (
-	checkboxRegex   = regexp.MustCompile(`^(\s*)[-*+]\s+\[([ xX-])\]\s*(.*)$`)
+	checkboxRegex   = core.CheckboxRe
 	bulletRegex     = regexp.MustCompile(`^(\s*)[-*+]\s+(.*)$`)
 	numberedRegex   = regexp.MustCompile(`^(\s*)(\d+)[.)]\s+(.*)$`)
 	blockquoteRegex = regexp.MustCompile(`^\s*>\s?(.*)$`)

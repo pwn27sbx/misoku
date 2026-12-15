@@ -79,11 +79,13 @@ type listNotesInput struct {
 }
 
 type listNoteEntry struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	ParentID  string `json:"parent_id,omitempty"`
-	IsFolder  bool   `json:"is_folder"`
-	UpdatedAt string `json:"updated_at"`
+	ID        string         `json:"id"`
+	Title     string         `json:"title"`
+	ParentID  string         `json:"parent_id,omitempty"`
+	IsFolder  bool           `json:"is_folder"`
+	UpdatedAt string         `json:"updated_at"`
+	Status    string         `json:"status,omitempty"`
+	Progress  *core.Progress `json:"progress,omitempty"`
 }
 
 type listNotesOutput struct {
@@ -111,16 +113,13 @@ func (s *server) handleListNotes(_ context.Context, _ *mcp.CallToolRequest, in l
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	var pages []core.Page
+	pages := s.refreshIndex()
 	var tagged map[string]bool
 	if strings.TrimSpace(in.Tag) != "" {
-		pages = s.refreshIndex()
 		tagged = map[string]bool{}
 		for _, id := range s.index.NotesWithTag(in.Tag) {
 			tagged[id] = true
 		}
-	} else {
-		pages = s.confinedPages()
 	}
 
 	prefix := ""
@@ -139,13 +138,22 @@ func (s *server) handleListNotes(_ context.Context, _ *mcp.CallToolRequest, in l
 		if tagged != nil && !tagged[p.ID] {
 			continue
 		}
-		entries = append(entries, listNoteEntry{
+		entry := listNoteEntry{
 			ID:        p.ID,
 			Title:     p.Title,
 			ParentID:  p.ParentID,
 			IsFolder:  p.IsFolder,
 			UpdatedAt: formatTime(p.UpdatedAt),
-		})
+		}
+		if !p.IsFolder {
+			if st := s.index.Status(p.ID); st != core.StatusNone {
+				entry.Status = string(st)
+			}
+			if done, total := s.index.Progress(p.ID); total > 0 {
+				entry.Progress = &core.Progress{Done: done, Total: total}
+			}
+		}
+		entries = append(entries, entry)
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].ID < entries[j].ID })
 
@@ -292,6 +300,8 @@ type readNoteOutput struct {
 	Backlinks       []core.Backlink `json:"backlinks"`
 	UpdatedAt       string          `json:"updated_at"`
 	ContentHash     string          `json:"content_hash"`
+	Status          string          `json:"status,omitempty"`
+	Progress        *core.Progress  `json:"progress,omitempty"`
 }
 
 func (s *server) handleReadNote(_ context.Context, _ *mcp.CallToolRequest, in noteRefInput) (*mcp.CallToolResult, readNoteOutput, error) {
@@ -339,6 +349,15 @@ func (s *server) handleReadNote(_ context.Context, _ *mcp.CallToolRequest, in no
 		tags = []string{}
 	}
 
+	var statusStr string
+	if st := s.index.Status(page.ID); st != core.StatusNone {
+		statusStr = string(st)
+	}
+	var prog *core.Progress
+	if done, total := core.CountTasks(content); total > 0 {
+		prog = &core.Progress{Done: done, Total: total}
+	}
+
 	return nil, readNoteOutput{
 		ID:              page.ID,
 		Title:           page.Title,
@@ -350,6 +369,8 @@ func (s *server) handleReadNote(_ context.Context, _ *mcp.CallToolRequest, in no
 		Backlinks:       backlinks,
 		UpdatedAt:       formatTime(page.UpdatedAt),
 		ContentHash:     hashBytes(raw),
+		Status:          statusStr,
+		Progress:        prog,
 	}, nil
 }
 
