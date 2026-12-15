@@ -109,7 +109,7 @@ func (l *layouter) noteCard(card *NoteCard) {
 			var countStr string
 			if bl.Progress.Total > 0 {
 				countStr = fmt.Sprintf("%d/%d", bl.Progress.Done, bl.Progress.Total)
-				rightW += 5 + len(countStr)
+				rightW += 6 + len(countStr)
 			}
 			titleW := max(l.content-2-rightW-2, 10)
 			l.emit(Item{Kind: ItemText, X: l.x0 + 1, Y: rowY, W: titleW, H: 1, Text: bl.Title, SizePx: size, Color: l.pal.Link, BaselinePx: base})
@@ -129,7 +129,7 @@ func (l *layouter) noteCard(card *NoteCard) {
 				if empty := 4 - filled; empty > 0 {
 					l.emit(Item{Kind: ItemText, X: rx + filled, Y: rowY, W: empty + 1, H: 1, Text: strings.Repeat("▱", empty), SizePx: size, Color: l.pal.Muted, BaselinePx: base})
 				}
-				l.emit(Item{Kind: ItemText, X: rx + 5, Y: rowY, W: len(countStr) + 1, H: 1, Text: countStr, SizePx: size, Color: pCol, BaselinePx: base})
+				l.emit(Item{Kind: ItemText, X: rx + 6, Y: rowY, W: len(countStr) + 1, H: 1, Text: countStr, SizePx: size, Color: pCol, BaselinePx: base})
 			}
 			l.y++
 		}
