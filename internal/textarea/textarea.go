@@ -294,6 +294,9 @@ type Model struct {
 	// display, when it matches the text, replaces the wrap's geometry for
 	// its lines (see SetDisplay).
 	display *Display
+	// header holds read-only rows drawn above line 1, independent of display.
+	header    []string
+	headerGen uint64
 	// shownHead is 1 + the head line of the cursor's block the last time it
 	// was brought into view, 0 before that: a block taller than the screen
 	// that the cursor stays in may sit wherever the wheel left it.
@@ -1201,7 +1204,7 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 // cut the visible ones out (refView in view_ref_test.go keeps that version).
 func (m Model) View() string {
 	empty := len(m.value) == 0 || (len(m.value) == 1 && len(m.value[0]) == 0)
-	if empty && m.row == 0 && m.col == 0 && m.Placeholder != "" {
+	if empty && m.row == 0 && m.col == 0 && m.Placeholder != "" && len(m.header) == 0 {
 		return m.placeholderView()
 	}
 	m.Cursor.TextStyle = m.cursorRowStyle()
@@ -1226,6 +1229,13 @@ func (m Model) View() string {
 		style    lipgloss.Style
 		lineInfo = m.LineInfo()
 	)
+
+	if h := len(m.header); h > 0 {
+		cell := m.displayCell(-1, 0)
+		for v := top; v < min(h, bottom); v++ {
+			m.writeDisplayRow(&s, v, cell, m.header[v])
+		}
+	}
 
 	textRows := starts[len(m.value)] // misoku: total also counts the footer
 	textEnd := min(bottom, textRows)

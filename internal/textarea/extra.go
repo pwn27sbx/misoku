@@ -36,6 +36,10 @@ func (m Model) CursorPosition() (line, col int) {
 // within that wrapped segment (clamped to the segment's length).
 func (m *Model) moveToVisual(v, col int) {
 	v = max(v, 0)
+	if v < len(m.header) {
+		m.row, m.col = 0, 0
+		return
+	}
 	r := m.lineAtRow(v)
 	if r >= len(m.value) {
 		// Past the end: last character of the buffer.
@@ -116,9 +120,26 @@ func (m *Model) ScrollBy(n int) {
 	}
 }
 
+// HeaderAt reports whether viewport row y (relative to the textarea's top-left
+// corner) falls on a read-only header row, returning the 0-based index into the
+// header slice.
+func (m Model) HeaderAt(y int) (row int, ok bool) {
+	if len(m.header) == 0 || y < 0 {
+		return 0, false
+	}
+	v := m.viewport.YOffset + y
+	if v < 0 || v >= len(m.header) {
+		return 0, false
+	}
+	return v, true
+}
+
 // ClickAt moves the cursor to the cell clicked at (x, y), relative to the
 // textarea's top-left corner, accounting for the prompt and line-number gutter.
 func (m *Model) ClickAt(x, y int) {
+	if _, ok := m.HeaderAt(y); ok {
+		return
+	}
 	gutter := m.promptWidth
 	if m.ShowLineNumbers {
 		gutter += 6
@@ -137,11 +158,15 @@ func (m *Model) ClickAt(x, y int) {
 
 // MoveCursorBy moves the cursor by n logical lines and keeps it in view.
 func (m *Model) MoveCursorBy(n int) {
+	up := n < 0
 	for ; n > 0; n-- {
 		m.CursorDown()
 	}
 	for ; n < 0; n++ {
 		m.CursorUp()
+	}
+	if up && m.row == 0 && len(m.header) > 0 && m.viewport.YOffset <= len(m.header) {
+		m.viewport.YOffset = 0
 	}
 	m.EnsureVisible()
 }
@@ -182,6 +207,9 @@ func (m *Model) WordBackward() {
 // GotoTop moves the cursor to the first line.
 func (m *Model) GotoTop() {
 	m.moveToBegin()
+	if len(m.header) > 0 {
+		m.viewport.YOffset = 0
+	}
 	m.EnsureVisible()
 }
 

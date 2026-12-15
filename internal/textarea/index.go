@@ -23,6 +23,7 @@ type rowIndex struct {
 	version    uint64
 	width      int
 	generation uint64
+	headerGen  uint64
 	starts     []int
 }
 
@@ -42,12 +43,12 @@ func (m Model) rows() []int {
 		idx = &rowIndex{}
 	}
 	generation := m.displayGeneration()
-	if idx.starts != nil && idx.version == m.version && idx.width == m.width && idx.generation == generation {
+	if idx.starts != nil && idx.version == m.version && idx.width == m.width && idx.generation == generation && idx.headerGen == m.headerGen {
 		return idx.starts
 	}
 	// A fresh slice, so a caller still holding the old one is unaffected.
 	starts := make([]int, 0, len(m.value)+2)
-	acc := 0
+	acc := len(m.header)
 	for i, l := range m.value {
 		starts = append(starts, acc)
 		if d := m.displayed(i); d != nil {
@@ -61,7 +62,7 @@ func (m Model) rows() []int {
 		starts = append(starts, acc+len(d.Footer))
 	}
 	idx.starts = starts
-	idx.version, idx.width, idx.generation = m.version, m.width, generation
+	idx.version, idx.width, idx.generation, idx.headerGen = m.version, m.width, generation, m.headerGen
 	return idx.starts
 }
 

@@ -1,6 +1,7 @@
 package textarea
 
 import (
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -17,7 +18,35 @@ import (
 
 // displayGenerations hands out display generations. It is global for the same
 // reason versions is: copies of a Model share one row index.
-var displayGenerations atomic.Uint64
+var (
+	displayGenerations atomic.Uint64
+	headerGenerations  atomic.Uint64
+)
+
+// SetHeader installs read-only rows drawn above line 1, independent of any
+// Display. Passing an empty slice clears the header. When the rows are
+// unchanged, SetHeader is a no-op so the scroll offset stays untouched.
+func (m *Model) SetHeader(rows []string) {
+	if slices.Equal(m.header, rows) {
+		return
+	}
+	oldH := len(m.header)
+	if len(rows) == 0 {
+		m.header = nil
+	} else {
+		m.header = slices.Clone(rows)
+	}
+	m.headerGen = headerGenerations.Add(1)
+
+	delta := len(m.header) - oldH
+	if delta != 0 && m.viewport.YOffset > 0 {
+		if m.viewport.YOffset >= oldH {
+			m.viewport.YOffset = max(0, m.viewport.YOffset+delta)
+		} else {
+			m.viewport.YOffset = clamp(m.viewport.YOffset, 0, max(m.visualLineCount()-1, 0))
+		}
+	}
+}
 
 // DisplayLine says how one logical line is drawn.
 type DisplayLine struct {
@@ -60,7 +89,9 @@ func (m *Model) SetDisplay(d *Display) {
 	m.display = d
 
 	after := m.rows()
-	if top < len(m.value) {
+	if off < len(m.header) {
+		// Keep offsets inside the header intact; EnsureVisible adjusts if needed.
+	} else if top < len(m.value) {
 		anchor := m.survivingLine(before, after, top, off+max(m.viewport.Height, 1))
 		if anchor == top {
 			within = clamp(within, 0, max(after[top+1]-after[top]-1, 0))
@@ -215,6 +246,9 @@ func (m Model) offsetShowing(off int) int {
 	case last-first+1 > h && last >= off && first <= bottom && m.shownHead == m.head(m.row)+1:
 		return off
 	case first < off:
+		if m.row == 0 && len(m.header) > 0 && first <= len(m.header) && last < h {
+			return 0
+		}
 		return first
 	}
 	return min(first, last-h+1)
