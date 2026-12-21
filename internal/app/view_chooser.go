@@ -80,9 +80,20 @@ type chooserRect struct {
 // viewChooser is the full-screen in-app default view selector shown on first
 // launch (when default_view is unset) or reopened from the command palette.
 type viewChooser struct {
-	sel   int
-	rects [4]chooserRect
-	wide  bool
+	sel          int
+	rects        [4]chooserRect
+	wide         bool
+	fromSettings bool
+}
+
+func chooserIndexFor(raw string) int {
+	norm, _ := config.ParseDefaultView(raw)
+	for i, opt := range chooserOptions {
+		if opt.value == norm {
+			return i
+		}
+	}
+	return 0
 }
 
 // WithChooseView shows the first-launch default view chooser once the home
@@ -118,6 +129,14 @@ func (m *Model) openViewChooser() tea.Cmd {
 	return nil
 }
 
+// openViewChooserFromSettings opens the default view chooser from the Settings
+// menu with the current default_view pre-selected. Esc cancels back to Settings
+// without saving.
+func (m *Model) openViewChooserFromSettings() tea.Cmd {
+	m.viewChooser = &viewChooser{sel: chooserIndexFor(m.defaultView), fromSettings: true}
+	return nil
+}
+
 type viewChosenMsg struct {
 	err  error
 	view string
@@ -126,10 +145,16 @@ type viewChosenMsg struct {
 // chooseDefaultView applies the chosen view, closes the chooser, and persists
 // default_view atomically in a tea.Cmd (never in Update).
 func (m *Model) chooseDefaultView(choice string) tea.Cmd {
+	fromSettings := m.viewChooser != nil && m.viewChooser.fromSettings
 	m.chooseViewPending = false
 	m.viewChooser = nil
 	m.defaultView = choice
-	m.applyDefaultView(choice)
+	if fromSettings {
+		m.openSettingsAt(settingDefaultView)
+		m.changed(settingDefaultView, m.defaultViewName())
+	} else {
+		m.applyDefaultView(choice)
+	}
 	path := m.configPath
 	prefs := m.prefs()
 	return func() tea.Msg {
@@ -149,6 +174,11 @@ func (c *viewChooser) update(m *Model, msg tea.Msg) tea.Cmd {
 		case "ctrl+c":
 			return m.requestQuit(false)
 		case "esc":
+			if c.fromSettings {
+				m.viewChooser = nil
+				m.openSettingsAt(settingDefaultView)
+				return nil
+			}
 			return m.chooseDefaultView("split")
 		case "enter", " ":
 			return m.chooseDefaultView(chooserOptions[c.sel].value)

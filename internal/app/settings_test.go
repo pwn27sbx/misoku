@@ -479,61 +479,81 @@ func TestSettingsCommandRejectsArguments(t *testing.T) {
 	}
 }
 
-func TestSettingsDefaultViewUnsetDisplaysSplit(t *testing.T) {
+func TestSettingsDefaultViewUnsetDisplaysSplitWithHint(t *testing.T) {
 	h := settingsHarness(t, tempConfig(t, ""))
 	h.openSettings()
 	v := h.view()
-	if !strings.Contains(v, "Default view") || !strings.Contains(v, "Split") {
-		t.Fatalf("unset default_view should display Default view / Split:\n%s", v)
+	if !strings.Contains(v, "Default view") || !strings.Contains(v, "Split ›") {
+		t.Fatalf("unset default_view should display Default view / Split ›:\n%s", v)
 	}
 }
 
-func TestSettingsDefaultViewCyclesAndSaves(t *testing.T) {
+func TestSettingsDefaultViewOpensChooserPreselectedAndSavesRich(t *testing.T) {
 	path := tempConfig(t, userConfig)
-	h := settingsHarness(t, path)
-	// Confirm open note starts in split view (both raw editor and preview visible).
-	if v := h.view(); !strings.Contains(v, "1 # Head") || !strings.Contains(v, "▾ Head") {
-		t.Fatalf("expected initial split view:\n%s", v)
-	}
-
+	h := settingsHarness(t, path, app.WithDefaultView("editor"))
 	h.openSettings()
-	steps := []struct {
-		label string
-		want  string
-	}{
-		{"Mixed", "mixed"},
-		{"Editor", "editor"},
-		{"Rich", "rich"},
-		{"Split", "split"},
-	}
-	for _, st := range steps {
-		h.keys("9")
-		if v := h.view(); !strings.Contains(v, "Default view") || !strings.Contains(v, st.label) {
-			t.Fatalf("after cycling, settings menu should show %q:\n%s", st.label, v)
-		}
-		got := configJSON(t, path)
-		if got["default_view"] != st.want {
-			t.Fatalf("config default_view = %v, want %q", got["default_view"], st.want)
-		}
-		// Existing keys in userConfig must be preserved.
-		if got["theme"] != "onedark" || got["notes_dir"] != "~/Notes" {
-			t.Fatalf("SetDefaultView clobbered existing config keys: %v", got)
-		}
+	if v := h.view(); !strings.Contains(v, "Editor ›") {
+		t.Fatalf("settings menu should show current value Editor ›:\n%s", v)
 	}
 
-	// Closing Settings must NOT have switched the open note's view.
-	h.key(tea.KeyEsc)
-	if v := h.view(); !strings.Contains(v, "1 # Head") || !strings.Contains(v, "▾ Head") {
-		t.Fatalf("changing Default view in Settings must not switch the open note's view:\n%s", v)
+	// Move highlight to row 9 (Default view) and press Enter.
+	for range 8 {
+		h.keys("j")
+	}
+	h.key(tea.KeyEnter)
+	chooserView := ansi.Strip(h.m.View())
+	if !strings.Contains(chooserView, "Choose your default view") {
+		t.Fatalf("Enter on Default view row should open the chooser:\n%s", chooserView)
+	}
+	// Confirm the current value ("editor") is preselected: pressing Enter immediately
+	// without moving must save "editor" (not Mixed).
+	h.key(tea.KeyEnter)
+	if got := configJSON(t, path); got["default_view"] != "editor" {
+		t.Fatalf("Enter immediately after opening chooser from Settings saved %v, want preselected \"editor\"", got["default_view"])
+	}
+
+	// Reopen chooser from Settings (now back in Settings on row 9), pick Rich ("4").
+	h.key(tea.KeyEnter)
+	if v := ansi.Strip(h.m.View()); !strings.Contains(v, "Choose your default view") {
+		t.Fatalf("expected chooser to reopen on Enter:\n%s", v)
+	}
+	h.keys("4")
+	got := configJSON(t, path)
+	if got["default_view"] != "rich" {
+		t.Fatalf("config default_view = %v, want \"rich\"", got["default_view"])
+	}
+	if got["theme"] != "onedark" || got["notes_dir"] != "~/Notes" {
+		t.Fatalf("SetDefaultView clobbered existing config keys: %v", got)
+	}
+	if v := h.view(); !strings.Contains(v, "Default view") || !strings.Contains(v, "Rich ›") {
+		t.Fatalf("after choosing Rich, Settings row should show Rich ›:\n%s", v)
 	}
 }
 
-func TestSettingsDefaultViewSaveErrorIsShown(t *testing.T) {
-	h := settingsHarness(t, unreadableConfig(t))
+func TestSettingsDefaultViewChooserEscLeavesConfigUnchanged(t *testing.T) {
+	path := tempConfig(t, userConfig)
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := settingsHarness(t, path, app.WithDefaultView("mixed"))
 	h.openSettings()
 	h.keys("9")
-	if v := h.view(); !strings.Contains(v, "Could not save settings") {
-		t.Fatalf("no settings.save_failed message after failed default_view save:\n%s", v)
+	if v := ansi.Strip(h.m.View()); !strings.Contains(v, "Choose your default view") {
+		t.Fatalf("digit 9 on Default view row should open the chooser:\n%s", v)
+	}
+	h.key(tea.KeyEsc)
+	// Must return to Settings showing the unchanged value Mixed ›.
+	v := h.view()
+	if !strings.Contains(v, "Settings") || !strings.Contains(v, "Mixed ›") {
+		t.Fatalf("Esc from chooser opened in Settings should return to Settings showing Mixed ›:\n%s", v)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(before) {
+		t.Fatalf("Esc from chooser opened in Settings modified config:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 }
 
