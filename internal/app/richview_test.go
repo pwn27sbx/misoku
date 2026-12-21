@@ -232,6 +232,20 @@ func TestRichViewZoomsADiagram(t *testing.T) {
 	if got := mm.rich.ScrollTop(); got != top {
 		t.Fatalf("Esc left the page at row %d, want %d", got, top)
 	}
+
+	// Clicking directly on the centered diagram must also open diagram zoom.
+	d := page.Diagrams[0]
+	l := mm.layout()
+	clickX := l.EditorX + l.EditorW/2
+	clickY := l.BodyY + l.PadY + d.Row - mm.rich.ScrollTop()
+	next, _ = mm.Update(tea.MouseMsg{X: clickX, Y: clickY, Button: tea.MouseButtonLeft, Action: tea.MouseActionPress})
+	mm = next.(Model)
+	next, _ = mm.Update(tea.MouseMsg{X: clickX, Y: clickY, Button: tea.MouseButtonLeft, Action: tea.MouseActionRelease})
+	mm = next.(Model)
+	if mm.rich.Page == page {
+		t.Fatalf("clicking centered diagram at (%d,%d) did not open zoom (status %q)", clickX, clickY, mm.status)
+	}
+	pressRich(&mm, tea.KeyMsg{Type: tea.KeyEsc})
 }
 
 // A rebuild while zoomed (a resize, a theme change) returns to the page: the

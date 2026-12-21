@@ -267,7 +267,13 @@ func (l *layouter) block(b Block, indent int) {
 		l.quote(b, indent)
 	case KindCode, KindMath, KindDiagram:
 		if box := l.engineBox(b, indent); box != nil {
-			l.emit(Item{Kind: ItemBox, X: l.x0 + indent, Y: l.y, W: box.W, H: box.H, Box: box})
+			x := l.x0 + indent
+			if b.Kind == KindDiagram {
+				if avail := l.content - indent; box.W < avail {
+					x += (avail - box.W) / 2
+				}
+			}
+			l.emit(Item{Kind: ItemBox, X: x, Y: l.y, W: box.W, H: box.H, Box: box})
 			if b.Kind == KindDiagram {
 				l.page.Diagrams = append(l.page.Diagrams, DiagramOnPage{Row: l.y, Rows: box.H, Block: b})
 			}

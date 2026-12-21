@@ -224,5 +224,13 @@ func renderFlow(body []string, th theme.Theme, width int, _ *[]Hit) []string {
 		flush()
 		lines[y] = b.String()
 	}
+	if cv.w < width {
+		padLeft := strings.Repeat(" ", (width-cv.w)/2)
+		for y, l := range lines {
+			if l != "" {
+				lines[y] = padLeft + l
+			}
+		}
+	}
 	return lines
 }
