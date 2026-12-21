@@ -11,6 +11,7 @@ const (
 	SettingHeadingNumbers  Key = "settings.heading_numbers"
 	SettingLinkSuggestions Key = "settings.link_suggestions"
 	SettingLanguage        Key = "settings.language"
+	SettingDefaultView     Key = "settings.default_view"
 	// SettingChanged is the bar's line after a change: the row's label and
 	// its new value.
 	SettingChanged        Key = "settings.changed"
@@ -26,6 +27,10 @@ const (
 	LinkSuggestionsInline Key = "settings.link_suggestions.inline"
 	LinkSuggestionsFinder Key = "settings.link_suggestions.finder"
 	LanguageAuto          Key = "settings.language.auto"
+	DefaultViewSplit      Key = "settings.default_view.split"
+	DefaultViewMixed      Key = "settings.default_view.mixed"
+	DefaultViewEditor     Key = "settings.default_view.editor"
+	DefaultViewRich       Key = "settings.default_view.rich"
 )
 
 func init() {
@@ -39,6 +44,7 @@ func init() {
 		SettingHeadingNumbers:  "Heading numbers",
 		SettingLinkSuggestions: "Link suggestions",
 		SettingLanguage:        "Language",
+		SettingDefaultView:     "Default view",
 		SettingChanged:         "%s: %s",
 		SettingOn:              "on",
 		SettingOff:             "off",
@@ -52,6 +58,10 @@ func init() {
 		LinkSuggestionsInline:  "Inline",
 		LinkSuggestionsFinder:  "Finder",
 		LanguageAuto:           "Auto (system)",
+		DefaultViewSplit:       "Split",
+		DefaultViewMixed:       "Mixed",
+		DefaultViewEditor:      "Editor",
+		DefaultViewRich:        "Rich",
 	})
 	register(ES, map[Key]string{
 		SettingsTitle:          "Ajustes",
@@ -63,6 +73,7 @@ func init() {
 		SettingHeadingNumbers:  "Numerar los títulos",
 		SettingLinkSuggestions: "Sugerencias de enlaces",
 		SettingLanguage:        "Idioma",
+		SettingDefaultView:     "Vista por defecto",
 		SettingChanged:         "%s: %s",
 		SettingOn:              "sí",
 		SettingOff:             "no",
@@ -76,5 +87,9 @@ func init() {
 		LinkSuggestionsInline:  "En línea",
 		LinkSuggestionsFinder:  "Buscador",
 		LanguageAuto:           "Automático (sistema)",
+		DefaultViewSplit:       "Dividida",
+		DefaultViewMixed:       "Mixta",
+		DefaultViewEditor:      "Editor",
+		DefaultViewRich:        "Rica",
 	})
 }

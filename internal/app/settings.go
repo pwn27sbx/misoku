@@ -56,7 +56,11 @@ const (
 	settingHeadingNumbers
 	settingLinkSuggestions
 	settingLanguage
+	settingDefaultView
 )
+
+// defaultViewChoices is the cycle order for the Default view row.
+var defaultViewChoices = []string{"split", "mixed", "editor", "rich"}
 
 // languageChoices are the values ui.language takes, in the order the
 // Language list shows them: Auto (the key removed: the system decides),
@@ -109,6 +113,7 @@ func (m *Model) OpenSettings() tea.Cmd {
 var settingLabels = []i18n.Key{
 	i18n.SettingAccordion, i18n.SettingHideWidth, i18n.SettingLook, i18n.SettingBorder,
 	i18n.SettingTransparent, i18n.SettingHeadingNumbers, i18n.SettingLinkSuggestions, i18n.SettingLanguage,
+	i18n.SettingDefaultView,
 }
 
 // openSettingsAt opens the settings menu with highlight highlighted, in
@@ -124,6 +129,7 @@ func (m *Model) openSettingsAt(highlight int) {
 		onOff(s.ui.HeadingNumbersOn()),
 		m.linkSuggestionsName(),
 		languageName(s.ui.Language),
+		m.defaultViewName(),
 	}
 	labels := make([]string, len(settingLabels))
 	for i, key := range settingLabels {
@@ -313,6 +319,18 @@ func (m *Model) chooseSetting(row int) tea.Cmd {
 			m.menuBox.sel = i
 		}
 		return nil
+
+	case settingDefaultView:
+		cur, _ := config.ParseDefaultView(m.defaultView)
+		idx := slices.Index(defaultViewChoices, cur)
+		if idx < 0 {
+			idx = 0
+		}
+		next := defaultViewChoices[(idx+1)%len(defaultViewChoices)]
+		m.defaultView = next
+		m.openSettingsAt(row)
+		m.changed(row, m.defaultViewName())
+		return m.saveDefaultView(next)
 	}
 	return nil
 }
@@ -374,6 +392,21 @@ func (m *Model) linkSuggestionsName() string {
 	return i18n.T(i18n.LinkSuggestionsInline)
 }
 
+// defaultViewName names the startup default view as the settings menu shows it.
+func (m *Model) defaultViewName() string {
+	norm, _ := config.ParseDefaultView(m.defaultView)
+	switch norm {
+	case "mixed":
+		return i18n.T(i18n.DefaultViewMixed)
+	case "editor":
+		return i18n.T(i18n.DefaultViewEditor)
+	case "rich":
+		return i18n.T(i18n.DefaultViewRich)
+	default:
+		return i18n.T(i18n.DefaultViewSplit)
+	}
+}
+
 // lookSample shows a preset: its first three heading icons and bullets.
 func lookSample(p lookPreset) string {
 	icons, bullets := p.icons, p.bullets
@@ -419,6 +452,29 @@ func (m *Model) saveUI(values map[string]any) tea.Cmd {
 		for key := range fresh {
 			s.written[key] = seq
 		}
+		return settingsSavedMsg{}
+	}
+}
+
+// saveDefaultView persists default_view atomically through config.SetDefaultView,
+// serialized with other settings saves so an older save cannot undo a newer one.
+func (m *Model) saveDefaultView(choice string) tea.Cmd {
+	if m.configPath == "" {
+		return nil
+	}
+	s := m.prefs()
+	s.seq++
+	seq, path := s.seq, m.configPath
+	return func() tea.Msg {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.written["default_view"] >= seq {
+			return nil
+		}
+		if err := config.SetDefaultView(path, choice); err != nil {
+			return core.StatusMsg{Text: i18n.T(i18n.SettingSaveFailed, err.Error()), Error: true}
+		}
+		s.written["default_view"] = seq
 		return settingsSavedMsg{}
 	}
 }

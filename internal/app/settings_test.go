@@ -478,3 +478,86 @@ func TestSettingsCommandRejectsArguments(t *testing.T) {
 		t.Fatalf(":settings must still open the menu:\n%s", v)
 	}
 }
+
+func TestSettingsDefaultViewUnsetDisplaysSplit(t *testing.T) {
+	h := settingsHarness(t, tempConfig(t, ""))
+	h.openSettings()
+	v := h.view()
+	if !strings.Contains(v, "Default view") || !strings.Contains(v, "Split") {
+		t.Fatalf("unset default_view should display Default view / Split:\n%s", v)
+	}
+}
+
+func TestSettingsDefaultViewCyclesAndSaves(t *testing.T) {
+	path := tempConfig(t, userConfig)
+	h := settingsHarness(t, path)
+	// Confirm open note starts in split view (both raw editor and preview visible).
+	if v := h.view(); !strings.Contains(v, "1 # Head") || !strings.Contains(v, "▾ Head") {
+		t.Fatalf("expected initial split view:\n%s", v)
+	}
+
+	h.openSettings()
+	steps := []struct {
+		label string
+		want  string
+	}{
+		{"Mixed", "mixed"},
+		{"Editor", "editor"},
+		{"Rich", "rich"},
+		{"Split", "split"},
+	}
+	for _, st := range steps {
+		h.keys("9")
+		if v := h.view(); !strings.Contains(v, "Default view") || !strings.Contains(v, st.label) {
+			t.Fatalf("after cycling, settings menu should show %q:\n%s", st.label, v)
+		}
+		got := configJSON(t, path)
+		if got["default_view"] != st.want {
+			t.Fatalf("config default_view = %v, want %q", got["default_view"], st.want)
+		}
+		// Existing keys in userConfig must be preserved.
+		if got["theme"] != "onedark" || got["notes_dir"] != "~/Notes" {
+			t.Fatalf("SetDefaultView clobbered existing config keys: %v", got)
+		}
+	}
+
+	// Closing Settings must NOT have switched the open note's view.
+	h.key(tea.KeyEsc)
+	if v := h.view(); !strings.Contains(v, "1 # Head") || !strings.Contains(v, "▾ Head") {
+		t.Fatalf("changing Default view in Settings must not switch the open note's view:\n%s", v)
+	}
+}
+
+func TestSettingsDefaultViewSaveErrorIsShown(t *testing.T) {
+	h := settingsHarness(t, unreadableConfig(t))
+	h.openSettings()
+	h.keys("9")
+	if v := h.view(); !strings.Contains(v, "Could not save settings") {
+		t.Fatalf("no settings.save_failed message after failed default_view save:\n%s", v)
+	}
+}
+
+func TestSettingsExistingRowsStillRenderAndSave(t *testing.T) {
+	path := tempConfig(t, userConfig)
+	h := settingsHarness(t, path)
+	h.openSettings()
+	v := h.view()
+	for _, want := range []string{
+		"Accordion folders",
+		"Explorer hide width",
+		"Icons & bullets",
+		"Dialog border",
+		"Transparent background",
+		"Heading numbers",
+		"Link suggestions",
+		"Language",
+		"Default view",
+	} {
+		if !strings.Contains(v, want) {
+			t.Fatalf("settings menu missing row %q:\n%s", want, v)
+		}
+	}
+	// Toggle an existing row (Accordion folders) and verify it still saves cleanly.
+	h.keys("1")
+	assertOnlyUIChanged(t, path, map[string]any{"accordion": false})
+}

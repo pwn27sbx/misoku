@@ -18,7 +18,10 @@ version comes from the tag, so nothing else in the tree carries it.
 - Clickable 1-column heading minimap in the right margin of preview and rich view (`minimap: true` by default; auto-hides on narrow panes or single-screen notes).
 - Out-of-vault MCP agent activity panel in the sidebar footer (`UserCacheDir/misoku/agents/`, `--no-activity`, config `agent_activity: true`) showing connected clients, last 5 clickable edits, and a 10 s active-edit pencil glyph.
 - Read-only note card header above line 1 in the raw Markdown editor view (`editor_card: true` by default), with clickable Status and linked notes.
-- First-launch default view chooser (`default_view`: `"split" | "mixed" | "editor" | "rich"`, reopenable anytime via `Choose default view…` in the command palette) with live miniatures and Mixed view (renamed from Reading view) pre-selected and recommended; Mixed view now refreshes the note card live when ticking checkboxes and draws the clickable heading minimap in the right margin.
+- First-launch default view chooser (`default_view`: `"split" | "mixed" | "editor" | "rich"`, changeable anytime via `:settings` → **Default view** or reopened via `Choose default view…` in the command palette) with wrapped card descriptions, sample-note previews, and Mixed view (renamed from Reading view) pre-selected and recommended; Mixed view now refreshes the note card live when ticking checkboxes and draws the clickable heading minimap in the right margin.
+- Status bar messages now truncate cleanly with an ellipsis (`…`) only when the bar is full instead of cutting mid-word.
+- Narrow Mermaid/flowchart diagrams are now centered horizontally within the text column in both Mixed and Rich views while keeping diagram zoom clicks and editable line mapping intact.
+- Heading minimap thumb and active heading indicator now track the editor's scroll position accurately in Mixed view.
 
 ## [0.36.0] - 2026-11-18
 
