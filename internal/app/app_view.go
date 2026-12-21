@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/pwn27sbx/misoku/internal/i18n"
+	"github.com/pwn27sbx/misoku/internal/preview"
 	"github.com/pwn27sbx/misoku/internal/ui"
 
 	"github.com/charmbracelet/lipgloss"
@@ -146,9 +147,21 @@ func (m Model) noteRows() string {
 		m.preview.DecorateRows(lines, m.content.RenderedY)
 	}
 	if showMinimap {
-		m.preview.DrawMinimapRows(lines)
+		m.preview.DrawMinimapRowsWith(lines, m.mixedMinimapScroll())
 	}
 	return ui.Fit(strings.Join(lines, "\n"), lipgloss.Width(v), len(lines), lipgloss.NewStyle())
+}
+
+// mixedMinimapScroll returns the editor's display scroll metrics for the Mixed
+// view heading minimap so thumb and active tick track what is on screen.
+func (m Model) mixedMinimapScroll() preview.MinimapScroll {
+	yOff, viewH, total := m.content.DisplayScroll()
+	return preview.MinimapScroll{
+		YOffset:    yOff,
+		ViewHeight: viewH,
+		TotalRows:  total,
+		RowForLine: m.content.DisplayRowForLine,
+	}
 }
 
 // padNote adds pad blank rows above and below a note pane's view of width w.

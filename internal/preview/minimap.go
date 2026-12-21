@@ -14,17 +14,36 @@ type minimapHeading struct {
 	row   int // compiled output row
 }
 
+// MinimapScroll overrides the preview viewport's scroll metrics when the
+// minimap is drawn over another scrollable pane (such as the Mixed view).
+type MinimapScroll struct {
+	YOffset    int
+	ViewHeight int
+	TotalRows  int
+	RowForLine func(line int) int
+}
+
 // SetMinimap turns the 1-column right-margin heading minimap on or off.
 func (m *Model) SetMinimap(on bool) {
 	m.minimap = on
 }
 
 func (m Model) minimapVisible() bool {
+	return m.minimapVisibleFor(nil)
+}
+
+func (m Model) minimapVisibleFor(scroll *MinimapScroll) bool {
+	total := m.viewport.TotalLineCount()
+	viewH := m.viewport.Height
+	if scroll != nil {
+		total = scroll.TotalRows
+		viewH = scroll.ViewHeight
+	}
 	return m.minimap &&
 		m.pageID != "" &&
 		minMargin(m.width) >= 2 &&
 		m.height >= 4 &&
-		m.viewport.TotalLineCount() > m.viewport.Height &&
+		total > viewH &&
 		len(m.headings) > 0
 }
 
@@ -80,19 +99,33 @@ func (m Model) rowForLine(line int) int {
 }
 
 func (m Model) minimapRows() (ticks map[int]minimapHeading, activeTick int, thumbTop, thumbBot int) {
+	return m.minimapRowsFor(nil)
+}
+
+func (m Model) minimapRowsFor(scroll *MinimapScroll) (ticks map[int]minimapHeading, activeTick int, thumbTop, thumbBot int) {
 	total := max(m.viewport.TotalLineCount(), 1)
+	viewH := m.viewport.Height
+	yOff := m.viewport.YOffset
+	rowOf := func(hd minimapHeading) int { return hd.row }
+	if scroll != nil {
+		total = max(scroll.TotalRows, 1)
+		viewH = scroll.ViewHeight
+		yOff = scroll.YOffset
+		if scroll.RowForLine != nil {
+			rowOf = func(hd minimapHeading) int { return scroll.RowForLine(hd.line) }
+		}
+	}
 	h := max(m.height, 1)
 	ticks = make(map[int]minimapHeading, len(m.headings))
-	yOff := m.viewport.YOffset
 	activeIdx := 0
 	for i, hd := range m.headings {
-		if hd.row <= yOff+1 {
+		if rowOf(hd) <= yOff+1 {
 			activeIdx = i
 		}
 	}
 	activeTick = -1
 	for i, hd := range m.headings {
-		y := hd.row * (h - 1) / max(total-1, 1)
+		y := rowOf(hd) * (h - 1) / max(total-1, 1)
 		y = min(max(y, 0), h-1)
 		if _, exists := ticks[y]; !exists || hd.level < ticks[y].level {
 			ticks[y] = hd
@@ -102,17 +135,21 @@ func (m Model) minimapRows() (ticks map[int]minimapHeading, activeTick int, thum
 		}
 	}
 	thumbTop = yOff * h / total
-	thumbLen := max(m.viewport.Height*h/total, 1)
+	thumbLen := max(viewH*h/total, 1)
 	thumbBot = min(thumbTop+thumbLen-1, h-1)
 	return ticks, activeTick, thumbTop, thumbBot
 }
 
 func (m Model) drawMinimap(lines []string) {
-	if !m.minimapVisible() || len(lines) == 0 {
+	m.drawMinimapFor(lines, nil)
+}
+
+func (m Model) drawMinimapFor(lines []string, scroll *MinimapScroll) {
+	if !m.minimapVisibleFor(scroll) || len(lines) == 0 {
 		return
 	}
 	th := m.theme
-	ticks, activeTick, thumbTop, thumbBot := m.minimapRows()
+	ticks, activeTick, thumbTop, thumbBot := m.minimapRowsFor(scroll)
 	trackSt := lipgloss.NewStyle().Foreground(th.Line)
 	thumbSt := lipgloss.NewStyle().Foreground(th.MutedFg)
 	tickSt := lipgloss.NewStyle().Foreground(th.GreyFg)
@@ -154,13 +191,29 @@ func (m Model) DrawMinimapRows(lines []string) {
 	m.drawMinimap(lines)
 }
 
+// DrawMinimapRowsWith overlays the heading minimap using explicit scroll
+// metrics from the host pane (such as the Mixed view's editor viewport).
+func (m Model) DrawMinimapRowsWith(lines []string, scroll MinimapScroll) {
+	m.drawMinimapFor(lines, &scroll)
+}
+
 // MinimapLineAt returns the 0-based document line of the heading nearest to a
 // click at (x, y) when the minimap is visible and x hits its column.
 func (m Model) MinimapLineAt(x, y int) (int, bool) {
-	if !m.minimapVisible() || x != m.width-1 || y < 0 || y >= m.height {
+	return m.minimapLineAtFor(x, y, nil)
+}
+
+// MinimapLineAtWith returns the 0-based document line of the heading nearest
+// to a click at (x, y), using explicit scroll metrics from the host pane.
+func (m Model) MinimapLineAtWith(x, y int, scroll MinimapScroll) (int, bool) {
+	return m.minimapLineAtFor(x, y, &scroll)
+}
+
+func (m Model) minimapLineAtFor(x, y int, scroll *MinimapScroll) (int, bool) {
+	if !m.minimapVisibleFor(scroll) || x != m.width-1 || y < 0 || y >= m.height {
 		return 0, false
 	}
-	ticks, _, _, _ := m.minimapRows()
+	ticks, _, _, _ := m.minimapRowsFor(scroll)
 	if hd, ok := ticks[y]; ok {
 		return hd.line, true
 	}

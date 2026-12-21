@@ -113,6 +113,19 @@ func (m Model) RenderedY(row int) (int, bool) {
 	return y, y >= 0 && y < m.textarea.Height()
 }
 
+// DisplayScroll returns the editor's current vertical display scroll offset,
+// viewport height, and total visual display row count.
+func (m Model) DisplayScroll() (yOff, viewH, total int) {
+	first, n := m.textarea.LineRows(m.LineCount())
+	return m.textarea.YOffset(), m.textarea.Height(), first + n
+}
+
+// DisplayRowForLine returns the 0-based visual display row of document line l.
+func (m Model) DisplayRowForLine(l int) int {
+	first, _ := m.textarea.LineRows(l)
+	return first
+}
+
 // renderedBlock returns the block drawn rendered whose rows start on line,
 // when it has a row off.
 func (s renderedState) renderedBlock(line, off int) (RenderedBlock, bool) {
