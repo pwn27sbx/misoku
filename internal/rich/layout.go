@@ -46,7 +46,11 @@ type Item struct {
 // knows what is inside; the engine obeys the box.
 type Box struct {
 	W, H int
-	Draw func(dst draw.Image, x, y int)
+	// ContentX0 and ContentX1 optionally record the horizontal cell extent
+	// of the primary node column inside the box (excluding side edges/labels).
+	// When unset (ContentX1 <= ContentX0), the full box [0, W) is centered.
+	ContentX0, ContentX1 int
+	Draw                 func(dst draw.Image, x, y int)
 }
 
 // InlineBox is an inline formula laid out for a text baseline: its width in
@@ -270,7 +274,18 @@ func (l *layouter) block(b Block, indent int) {
 			x := l.x0 + indent
 			if b.Kind == KindDiagram {
 				if avail := l.content - indent; box.W < avail {
-					x += (avail - box.W) / 2
+					cx0, cx1 := 0, box.W
+					if box.ContentX1 > box.ContentX0 && box.ContentX1 <= box.W {
+						cx0, cx1 = box.ContentX0, box.ContentX1
+					}
+					pad := (avail - cx0 - cx1) / 2
+					if pad+box.W > avail {
+						pad = avail - box.W
+					}
+					if pad < 0 {
+						pad = 0
+					}
+					x += pad
 				}
 			}
 			l.emit(Item{Kind: ItemBox, X: x, Y: l.y, W: box.W, H: box.H, Box: box})

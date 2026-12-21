@@ -83,8 +83,9 @@ type Command struct {
 
 // Scene is a diagram laid out in terminal-cell coordinates.
 type Scene struct {
-	Width, Height int
-	Commands      []Command
+	Width, Height        int
+	ContentX0, ContentX1 int
+	Commands             []Command
 }
 
 func newScene() Scene { return Scene{Width: 1, Height: 1} }
@@ -210,6 +211,12 @@ func (s *Scene) Badge(text string, x, y, w, h int, size float64, fill, col color
 
 // Node appends a graph node and its centred label.
 func (s *Scene) Node(n Node, x, y, w, h int, fonts *rich.Fonts, palette rich.Palette, fill, stroke color.RGBA) {
+	if s.ContentX1 <= s.ContentX0 {
+		s.ContentX0, s.ContentX1 = x, x+w
+	} else {
+		s.ContentX0 = min(s.ContentX0, x)
+		s.ContentX1 = max(s.ContentX1, x+w)
+	}
 	switch n.Shape {
 	case ShapeRounded:
 		s.Rounded(x, y, w, h, 1, fill, stroke)

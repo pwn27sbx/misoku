@@ -10,8 +10,9 @@ type flowCell struct {
 }
 
 type flowCanvas struct {
-	w, h  int
-	cells [][]flowCell
+	w, h           int
+	nodeX0, nodeX1 int
+	cells          [][]flowCell
 }
 
 func newFlowCanvas(w, h int) *flowCanvas {

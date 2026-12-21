@@ -116,10 +116,16 @@ func layoutTD(r *flowRank) *flowCanvas {
 	}
 
 	cv := newFlowCanvas(width, height)
+	nodeX0, nodeX1 := width, 0
 	for _, nd := range nodes {
 		if !nd.dummy {
 			drawFlowBox(cv, nd)
+			nodeX0 = min(nodeX0, nd.x)
+			nodeX1 = max(nodeX1, nd.x+nd.w)
 		}
+	}
+	if nodeX1 > nodeX0 {
+		cv.nodeX0, cv.nodeX1 = nodeX0, nodeX1
 	}
 
 	for _, s := range segs {

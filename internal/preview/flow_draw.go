@@ -225,10 +225,23 @@ func renderFlow(body []string, th theme.Theme, width int, _ *[]Hit) []string {
 		lines[y] = b.String()
 	}
 	if cv.w < width {
-		padLeft := strings.Repeat(" ", (width-cv.w)/2)
-		for y, l := range lines {
-			if l != "" {
-				lines[y] = padLeft + l
+		nx0, nx1 := 0, cv.w
+		if cv.nodeX1 > cv.nodeX0 && cv.nodeX1 <= cv.w {
+			nx0, nx1 = cv.nodeX0, cv.nodeX1
+		}
+		pad := (width - nx0 - nx1) / 2
+		if pad+cv.w > width {
+			pad = width - cv.w
+		}
+		if pad < 0 {
+			pad = 0
+		}
+		if pad > 0 {
+			padLeft := strings.Repeat(" ", pad)
+			for y, l := range lines {
+				if l != "" {
+					lines[y] = padLeft + l
+				}
 			}
 		}
 	}

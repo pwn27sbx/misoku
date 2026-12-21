@@ -17,6 +17,11 @@ const (
 	maxFallbackSourceLines = 256
 )
 
+type cachedDiagram struct {
+	img                  *image.RGBA
+	contentX0, contentX1 int
+}
+
 // Renderer turns Mermaid blocks into rich.Box values. A renderer is bound to
 // one font stack and palette; its cached bitmaps are therefore theme- and
 // size-specific and Draw only has to blit the requested box.
@@ -25,14 +30,14 @@ type Renderer struct {
 	palette rich.Palette
 
 	mu         sync.Mutex
-	cache      map[string]*image.RGBA
+	cache      map[string]cachedDiagram
 	order      []string
 	cacheBytes int
 }
 
 // New creates a renderer for the page's fonts and colours.
 func New(fonts *rich.Fonts, palette rich.Palette) *Renderer {
-	return &Renderer{fonts: fonts, palette: palette, cache: make(map[string]*image.RGBA)}
+	return &Renderer{fonts: fonts, palette: palette, cache: make(map[string]cachedDiagram)}
 }
 
 // Box implements the rich.LayoutOptions.Diagram seam. Unsupported source is
@@ -45,13 +50,14 @@ func (r *Renderer) Box(block rich.Block) *rich.Box {
 	if source == "" {
 		source = strings.Join(block.Lines, "\n")
 	}
-	img := r.render(source)
-	if img == nil {
+	entry := r.renderEntry(source)
+	if entry.img == nil {
 		return nil
 	}
+	img := entry.img
 	w := max(img.Bounds().Dx()/r.fonts.CellW, 1)
 	h := max(img.Bounds().Dy()/r.fonts.CellH, 1)
-	box := &rich.Box{W: w, H: h}
+	box := &rich.Box{W: w, H: h, ContentX0: entry.contentX0, ContentX1: entry.contentX1}
 	box.Draw = func(dst draw.Image, x, y int) {
 		if box.W <= 0 || box.H <= 0 {
 			return
@@ -99,10 +105,14 @@ func Layout(d Diagram, fonts *rich.Fonts, palette rich.Palette) (Scene, error) {
 }
 
 func (r *Renderer) render(source string) *image.RGBA {
+	return r.renderEntry(source).img
+}
+
+func (r *Renderer) renderEntry(source string) cachedDiagram {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if img, ok := r.cache[source]; ok {
-		return img
+	if entry, ok := r.cache[source]; ok {
+		return entry
 	}
 
 	var scene Scene
@@ -118,22 +128,23 @@ func (r *Renderer) render(source string) *image.RGBA {
 	}
 	img := renderScene(scene, r.fonts)
 	if img == nil {
-		return nil
+		return cachedDiagram{}
 	}
+	entry := cachedDiagram{img: img, contentX0: scene.ContentX0, contentX1: scene.ContentX1}
 	if len(img.Pix) <= maxCachedBitmapBytes {
-		r.cache[source] = img
+		r.cache[source] = entry
 		r.order = append(r.order, source)
 		r.cacheBytes += len(img.Pix)
 		for len(r.order) > maxCachedDiagrams || r.cacheBytes > maxCachedBitmapBytes {
 			oldest := r.order[0]
 			r.order = r.order[1:]
 			if old, ok := r.cache[oldest]; ok {
-				r.cacheBytes -= len(old.Pix)
+				r.cacheBytes -= len(old.img.Pix)
 				delete(r.cache, oldest)
 			}
 		}
 	}
-	return img
+	return entry
 }
 
 func fallbackScene(source string, cause error, fonts *rich.Fonts, palette rich.Palette) Scene {

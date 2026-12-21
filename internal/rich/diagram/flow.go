@@ -1433,6 +1433,9 @@ func flowMirrorScene(s Scene, direction string) Scene {
 		return s
 	}
 	out := s
+	if orientation.horizontal && s.ContentX1 > s.ContentX0 {
+		out.ContentX0, out.ContentX1 = s.Width-s.ContentX1, s.Width-s.ContentX0
+	}
 	out.Commands = append([]Command(nil), s.Commands...)
 	for i := range out.Commands {
 		command := &out.Commands[i]
