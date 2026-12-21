@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/pwn27sbx/misoku/internal/app"
 	"github.com/pwn27sbx/misoku/internal/core"
@@ -19,6 +20,13 @@ func TestDefaultViewStartupAndFallback(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "Beta.md"), []byte("# Beta\n\nBody.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Recent notes are newest first. Make Alpha clearly the newest so key "1"
+	// opens it everywhere: macOS keeps nanosecond mtimes, so Beta, written
+	// second, would otherwise come first there.
+	older := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(dir, "Beta.md"), older, older); err != nil {
 		t.Fatal(err)
 	}
 	store, err := core.NewStore(dir)
