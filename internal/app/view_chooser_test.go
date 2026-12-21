@@ -367,3 +367,51 @@ func TestViewChooserHonestHeaderAndFooterMentionSettings(t *testing.T) {
 		})
 	}
 }
+
+func TestViewChooserHintsByOrigin(t *testing.T) {
+	prev := i18n.Current()
+	defer i18n.Set(prev)
+
+	cases := []struct {
+		lang       i18n.Lang
+		wantFirst  string
+		wantCancel string
+	}{
+		{i18n.EN, "Esc keep Split", "Esc cancel"},
+		{i18n.ES, "Esc dejar Dividida", "Esc cancelar"},
+	}
+
+	for _, tc := range cases {
+		t.Run(string(tc.lang), func(t *testing.T) {
+			i18n.Set(tc.lang)
+			store, cfgPath := newChooserVault(t)
+
+			// 1. First-launch chooser keeps "Esc keep Split" / "Esc dejar Dividida".
+			hFirst := newHarnessSize(t, 120, 38, store, app.WithConfigPath(cfgPath), app.WithChooseView(true))
+			if v := ansi.Strip(hFirst.m.View()); !strings.Contains(v, tc.wantFirst) {
+				t.Errorf("first-launch chooser missing %q:\n%s", tc.wantFirst, v)
+			}
+
+			// 2. Chooser opened from Settings shows "Esc cancel" / "Esc cancelar".
+			hSet := newHarnessSize(t, 120, 38, store, app.WithConfigPath(cfgPath), app.WithDefaultView("mixed"))
+			hSet.keys("c")
+			hSet.keys("9")
+			if v := ansi.Strip(hSet.m.View()); !strings.Contains(v, tc.wantCancel) || strings.Contains(v, tc.wantFirst) {
+				t.Errorf("settings chooser should show %q (not %q):\n%s", tc.wantCancel, tc.wantFirst, v)
+			}
+
+			// 3. Chooser opened from palette shows "Esc cancel" / "Esc cancelar" and Esc does not overwrite config.
+			hPal := newHarnessSize(t, 120, 38, store, app.WithConfigPath(cfgPath), app.WithDefaultView("mixed"))
+			hPal.keys("?")
+			if tc.lang == i18n.ES {
+				typeQuery(hPal, "Elegir vista por defecto")
+			} else {
+				typeQuery(hPal, "Choose default view")
+			}
+			hPal.key(tea.KeyEnter)
+			if v := ansi.Strip(hPal.m.View()); !strings.Contains(v, tc.wantCancel) || strings.Contains(v, tc.wantFirst) {
+				t.Errorf("palette chooser should show %q (not %q):\n%s", tc.wantCancel, tc.wantFirst, v)
+			}
+		})
+	}
+}

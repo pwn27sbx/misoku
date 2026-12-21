@@ -83,6 +83,7 @@ type viewChooser struct {
 	sel          int
 	rects        [4]chooserRect
 	wide         bool
+	firstLaunch  bool
 	fromSettings bool
 }
 
@@ -119,7 +120,7 @@ func (m *Model) offerChooseView() {
 	if m.width < MinTermWidth || m.height < MinTermHeight {
 		return
 	}
-	m.viewChooser = &viewChooser{sel: 0} // Mixed view pre-selected
+	m.viewChooser = &viewChooser{sel: 0, firstLaunch: true} // Mixed view pre-selected
 }
 
 // openViewChooser opens the default view chooser from the command palette at
@@ -174,12 +175,14 @@ func (c *viewChooser) update(m *Model, msg tea.Msg) tea.Cmd {
 		case "ctrl+c":
 			return m.requestQuit(false)
 		case "esc":
-			if c.fromSettings {
-				m.viewChooser = nil
-				m.openSettingsAt(settingDefaultView)
-				return nil
+			if c.firstLaunch {
+				return m.chooseDefaultView("split")
 			}
-			return m.chooseDefaultView("split")
+			m.viewChooser = nil
+			if c.fromSettings {
+				m.openSettingsAt(settingDefaultView)
+			}
+			return nil
 		case "enter", " ":
 			return m.chooseDefaultView(chooserOptions[c.sel].value)
 		case "1":
@@ -265,7 +268,11 @@ func (c *viewChooser) view(m *Model) string {
 	headerH := 3
 
 	footerText := footSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserFoot), maxLine))
-	hintsText := subSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserHints), maxLine))
+	hintsKey := i18n.AppViewChooserHintsCancel
+	if c.firstLaunch {
+		hintsKey = i18n.AppViewChooserHints
+	}
+	hintsText := subSt.Render(ui.Truncate(i18n.T(hintsKey), maxLine))
 	footerBlock := footerText + "\n" + hintsText
 	footerH := 2
 

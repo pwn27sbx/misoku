@@ -712,387 +712,390 @@ func init() {
 
 // Notes, links, files, the finder and other screens.
 const (
-	AppDateLong           Key = "app.date.long"
-	AppDateMonth          Key = "app.date.month"
-	AppCopiedChars        Key = "app.copied_chars"
-	AppCopiedLines        Key = "app.copied_lines"
-	AppDailyDraft         Key = "app.daily_draft"
-	AppSaveAsRootHint     Key = "app.save_as.root_hint"
-	AppSaveAsNameHint     Key = "app.save_as.name_hint"
-	AppSaveCancelled      Key = "app.save_cancelled"
-	AppSaveAsTitle        Key = "app.save_as.title"
-	AppSaveAsFolder       Key = "app.save_as.folder"
-	AppSaveAsNewFolder    Key = "app.save_as.new_folder"
-	AppSaveAsRoot         Key = "app.save_as.root"
-	AppSaveAsName         Key = "app.save_as.name"
-	AppSaveAsHelp         Key = "app.save_as.help"
-	AppExportNoNote       Key = "app.export.no_note"
-	AppExportFailed       Key = "app.export.failed"
-	AppExportedStatus     Key = "app.export.status"
-	AppExportedToast      Key = "app.export.toast"
-	AppMovedNotes         Key = "app.moved_notes"
-	AppNeedsNvim          Key = "app.needs_nvim"
-	AppMiniFilesFailed    Key = "app.mini_files.failed"
-	AppMiniFilesMissing   Key = "app.mini_files.missing"
-	AppNeovimError        Key = "app.neovim_error"
-	AppLinkFinderHelp     Key = "app.finder.link_help"
-	AppFinderNoNotes      Key = "app.finder.no_notes"
-	AppFinderNoLinks      Key = "app.finder.no_links"
-	AppFinderHelp         Key = "app.finder.help"
-	AppFinderLoading      Key = "app.finder.loading"
-	AppOpenedNewTab       Key = "app.finder.opened_new_tab"
-	AppFinderLinkTitle    Key = "app.finder.link_title"
-	AppFinderTitle        Key = "app.finder.title"
-	AppFinderPlaceholder  Key = "app.finder.placeholder"
-	AppGraphTab           Key = "app.graph_tab"
-	AppGlobalGraphTab     Key = "app.global_graph_tab"
-	AppHistoryOf          Key = "app.history.of"
-	AppHistoryHelp        Key = "app.history.help"
-	AppHistoryNoNote      Key = "app.history.no_note"
-	AppHistoryNeverSaved  Key = "app.history.never_saved"
-	AppHistoryReading     Key = "app.history.reading"
-	AppHistoryBadVersion  Key = "app.history.bad_version"
-	AppHistoryNoGit       Key = "app.history.no_git"
-	AppHistoryNoRepo      Key = "app.history.no_repo"
-	AppHistoryUnreadable  Key = "app.history.unreadable"
-	AppHistoryUntracked   Key = "app.history.untracked"
-	AppHistoryStill       Key = "app.history.still"
-	AppHistorySame        Key = "app.history.same"
-	AppHistoryRestored    Key = "app.history.restored"
-	AppReading            Key = "app.reading"
-	AppRichUnavailable    Key = "app.rich_unavailable"
-	AppUnknownDefaultView Key = "app.unknown_default_view"
-	AppViewChooserTitle   Key = "app.view_chooser_title"
-	AppViewChooserSub     Key = "app.view_chooser_sub"
-	AppViewChooserRec     Key = "app.view_chooser_rec"
-	AppViewChooserMixed   Key = "app.view_chooser_mixed"
-	AppViewChooserMixedD  Key = "app.view_chooser_mixed_desc"
-	AppViewChooserSplit   Key = "app.view_chooser_split"
-	AppViewChooserSplitD  Key = "app.view_chooser_split_desc"
-	AppViewChooserEditor  Key = "app.view_chooser_editor"
-	AppViewChooserEditorD Key = "app.view_chooser_editor_desc"
-	AppViewChooserRich    Key = "app.view_chooser_rich"
-	AppViewChooserRichD   Key = "app.view_chooser_rich_desc"
-	AppViewChooserRichH   Key = "app.view_chooser_rich_head"
-	AppViewChooserRichB1  Key = "app.view_chooser_rich_b1"
-	AppViewChooserRichB2  Key = "app.view_chooser_rich_b2"
-	AppViewChooserRichB3  Key = "app.view_chooser_rich_b3"
-	AppViewChooserRichN   Key = "app.view_chooser_rich_note"
-	AppViewChooserFoot    Key = "app.view_chooser_foot"
-	AppViewChooserHints   Key = "app.view_chooser_hints"
-	AppViewChooserPal     Key = "app.view_chooser_pal"
-	AppViewChooserPalLong Key = "app.view_chooser_pal_long"
-	AppViewChooserErr     Key = "app.view_chooser_err"
-	AppRichTmuxOff        Key = "app.rich_tmux_off"
-	AppRichNoOutput       Key = "app.rich_no_output"
-	AppRichNarrow         Key = "app.rich_narrow"
-	AppRichSaveFirst      Key = "app.rich_save_first"
-	AppRichFailed         Key = "app.rich_failed"
-	AppNoLinksInNote      Key = "app.no_links_in_note"
-	AppLeaderFooter       Key = "app.leader.footer"
-	AppLeaderEnlarge      Key = "app.leader.enlarge"
-	AppLeaderThen         Key = "app.leader.then"
-	AppNoSection          Key = "app.no_section"
-	AppNewNoteDraft       Key = "app.new_note_draft"
-	AppOpenTitle          Key = "app.open.title"
-	AppOpenWhy            Key = "app.open.why"
-	AppCouldNotOpen       Key = "app.could_not_open"
-	AppOpened             Key = "app.opened"
-	AppNoLinkUnder        Key = "app.no_link_under"
-	AppNoPreviousNote     Key = "app.no_previous_note"
-	AppUnknownBorder      Key = "app.unknown_border"
-	AppChooseImage        Key = "app.choose.image"
-	AppChooseVideo        Key = "app.choose.video"
-	AppChooseAudio        Key = "app.choose.audio"
-	AppChooseFile         Key = "app.choose.file"
-	AppChooseCover        Key = "app.choose.cover"
-	AppKindImage          Key = "app.kind.image"
-	AppKindVideo          Key = "app.kind.video"
-	AppKindAudio          Key = "app.kind.audio"
-	AppKindFile           Key = "app.kind.file"
-	AppKindCover          Key = "app.kind.cover"
-	AppDialogOpened       Key = "app.dialog_opened"
-	AppAllFiles           Key = "app.all_files"
-	AppAttached           Key = "app.attached"
-	AppPasted             Key = "app.pasted"
-	AppOpenNoteFirst      Key = "app.open_note_first"
-	AppAttachFailed       Key = "app.attach_failed"
-	AppCoverSet           Key = "app.cover_set"
-	AppSavedWithFolder    Key = "app.saved_with_folder"
-	AppBrowserFilter      Key = "app.browser.filter"
-	AppBrowserNotA        Key = "app.browser.not_a"
-	AppBrowserEmpty       Key = "app.browser.empty"
-	AppBrowserHelp        Key = "app.browser.help"
-	AppMenuFilter         Key = "app.menu.filter"
-	AppMenuNoItem         Key = "app.menu.no_item"
-	AppMenuNumber         Key = "app.menu.number"
-	AppMenuSearchHint     Key = "app.menu.search_hint"
-	AppMessagesNone       Key = "app.messages.none"
-	AppMessagesTitle      Key = "app.messages.title"
-	AppCantCreate         Key = "app.cant_create"
-	AppExistsOpened       Key = "app.exists_opened"
-	AppExists             Key = "app.exists"
-	AppCreatesNote        Key = "app.creates_note"
-	AppCreatesFolder      Key = "app.creates_folder"
-	AppCreateTitle        Key = "app.create_title"
-	AppCreateFailed       Key = "app.create_failed"
-	AppCreated            Key = "app.created"
+	AppDateLong               Key = "app.date.long"
+	AppDateMonth              Key = "app.date.month"
+	AppCopiedChars            Key = "app.copied_chars"
+	AppCopiedLines            Key = "app.copied_lines"
+	AppDailyDraft             Key = "app.daily_draft"
+	AppSaveAsRootHint         Key = "app.save_as.root_hint"
+	AppSaveAsNameHint         Key = "app.save_as.name_hint"
+	AppSaveCancelled          Key = "app.save_cancelled"
+	AppSaveAsTitle            Key = "app.save_as.title"
+	AppSaveAsFolder           Key = "app.save_as.folder"
+	AppSaveAsNewFolder        Key = "app.save_as.new_folder"
+	AppSaveAsRoot             Key = "app.save_as.root"
+	AppSaveAsName             Key = "app.save_as.name"
+	AppSaveAsHelp             Key = "app.save_as.help"
+	AppExportNoNote           Key = "app.export.no_note"
+	AppExportFailed           Key = "app.export.failed"
+	AppExportedStatus         Key = "app.export.status"
+	AppExportedToast          Key = "app.export.toast"
+	AppMovedNotes             Key = "app.moved_notes"
+	AppNeedsNvim              Key = "app.needs_nvim"
+	AppMiniFilesFailed        Key = "app.mini_files.failed"
+	AppMiniFilesMissing       Key = "app.mini_files.missing"
+	AppNeovimError            Key = "app.neovim_error"
+	AppLinkFinderHelp         Key = "app.finder.link_help"
+	AppFinderNoNotes          Key = "app.finder.no_notes"
+	AppFinderNoLinks          Key = "app.finder.no_links"
+	AppFinderHelp             Key = "app.finder.help"
+	AppFinderLoading          Key = "app.finder.loading"
+	AppOpenedNewTab           Key = "app.finder.opened_new_tab"
+	AppFinderLinkTitle        Key = "app.finder.link_title"
+	AppFinderTitle            Key = "app.finder.title"
+	AppFinderPlaceholder      Key = "app.finder.placeholder"
+	AppGraphTab               Key = "app.graph_tab"
+	AppGlobalGraphTab         Key = "app.global_graph_tab"
+	AppHistoryOf              Key = "app.history.of"
+	AppHistoryHelp            Key = "app.history.help"
+	AppHistoryNoNote          Key = "app.history.no_note"
+	AppHistoryNeverSaved      Key = "app.history.never_saved"
+	AppHistoryReading         Key = "app.history.reading"
+	AppHistoryBadVersion      Key = "app.history.bad_version"
+	AppHistoryNoGit           Key = "app.history.no_git"
+	AppHistoryNoRepo          Key = "app.history.no_repo"
+	AppHistoryUnreadable      Key = "app.history.unreadable"
+	AppHistoryUntracked       Key = "app.history.untracked"
+	AppHistoryStill           Key = "app.history.still"
+	AppHistorySame            Key = "app.history.same"
+	AppHistoryRestored        Key = "app.history.restored"
+	AppReading                Key = "app.reading"
+	AppRichUnavailable        Key = "app.rich_unavailable"
+	AppUnknownDefaultView     Key = "app.unknown_default_view"
+	AppViewChooserTitle       Key = "app.view_chooser_title"
+	AppViewChooserSub         Key = "app.view_chooser_sub"
+	AppViewChooserRec         Key = "app.view_chooser_rec"
+	AppViewChooserMixed       Key = "app.view_chooser_mixed"
+	AppViewChooserMixedD      Key = "app.view_chooser_mixed_desc"
+	AppViewChooserSplit       Key = "app.view_chooser_split"
+	AppViewChooserSplitD      Key = "app.view_chooser_split_desc"
+	AppViewChooserEditor      Key = "app.view_chooser_editor"
+	AppViewChooserEditorD     Key = "app.view_chooser_editor_desc"
+	AppViewChooserRich        Key = "app.view_chooser_rich"
+	AppViewChooserRichD       Key = "app.view_chooser_rich_desc"
+	AppViewChooserRichH       Key = "app.view_chooser_rich_head"
+	AppViewChooserRichB1      Key = "app.view_chooser_rich_b1"
+	AppViewChooserRichB2      Key = "app.view_chooser_rich_b2"
+	AppViewChooserRichB3      Key = "app.view_chooser_rich_b3"
+	AppViewChooserRichN       Key = "app.view_chooser_rich_note"
+	AppViewChooserFoot        Key = "app.view_chooser_foot"
+	AppViewChooserHints       Key = "app.view_chooser_hints"
+	AppViewChooserHintsCancel Key = "app.view_chooser_hints_cancel"
+	AppViewChooserPal         Key = "app.view_chooser_pal"
+	AppViewChooserPalLong     Key = "app.view_chooser_pal_long"
+	AppViewChooserErr         Key = "app.view_chooser_err"
+	AppRichTmuxOff            Key = "app.rich_tmux_off"
+	AppRichNoOutput           Key = "app.rich_no_output"
+	AppRichNarrow             Key = "app.rich_narrow"
+	AppRichSaveFirst          Key = "app.rich_save_first"
+	AppRichFailed             Key = "app.rich_failed"
+	AppNoLinksInNote          Key = "app.no_links_in_note"
+	AppLeaderFooter           Key = "app.leader.footer"
+	AppLeaderEnlarge          Key = "app.leader.enlarge"
+	AppLeaderThen             Key = "app.leader.then"
+	AppNoSection              Key = "app.no_section"
+	AppNewNoteDraft           Key = "app.new_note_draft"
+	AppOpenTitle              Key = "app.open.title"
+	AppOpenWhy                Key = "app.open.why"
+	AppCouldNotOpen           Key = "app.could_not_open"
+	AppOpened                 Key = "app.opened"
+	AppNoLinkUnder            Key = "app.no_link_under"
+	AppNoPreviousNote         Key = "app.no_previous_note"
+	AppUnknownBorder          Key = "app.unknown_border"
+	AppChooseImage            Key = "app.choose.image"
+	AppChooseVideo            Key = "app.choose.video"
+	AppChooseAudio            Key = "app.choose.audio"
+	AppChooseFile             Key = "app.choose.file"
+	AppChooseCover            Key = "app.choose.cover"
+	AppKindImage              Key = "app.kind.image"
+	AppKindVideo              Key = "app.kind.video"
+	AppKindAudio              Key = "app.kind.audio"
+	AppKindFile               Key = "app.kind.file"
+	AppKindCover              Key = "app.kind.cover"
+	AppDialogOpened           Key = "app.dialog_opened"
+	AppAllFiles               Key = "app.all_files"
+	AppAttached               Key = "app.attached"
+	AppPasted                 Key = "app.pasted"
+	AppOpenNoteFirst          Key = "app.open_note_first"
+	AppAttachFailed           Key = "app.attach_failed"
+	AppCoverSet               Key = "app.cover_set"
+	AppSavedWithFolder        Key = "app.saved_with_folder"
+	AppBrowserFilter          Key = "app.browser.filter"
+	AppBrowserNotA            Key = "app.browser.not_a"
+	AppBrowserEmpty           Key = "app.browser.empty"
+	AppBrowserHelp            Key = "app.browser.help"
+	AppMenuFilter             Key = "app.menu.filter"
+	AppMenuNoItem             Key = "app.menu.no_item"
+	AppMenuNumber             Key = "app.menu.number"
+	AppMenuSearchHint         Key = "app.menu.search_hint"
+	AppMessagesNone           Key = "app.messages.none"
+	AppMessagesTitle          Key = "app.messages.title"
+	AppCantCreate             Key = "app.cant_create"
+	AppExistsOpened           Key = "app.exists_opened"
+	AppExists                 Key = "app.exists"
+	AppCreatesNote            Key = "app.creates_note"
+	AppCreatesFolder          Key = "app.creates_folder"
+	AppCreateTitle            Key = "app.create_title"
+	AppCreateFailed           Key = "app.create_failed"
+	AppCreated                Key = "app.created"
 )
 
 func init() {
 	register(EN, map[Key]string{
-		AppDateLong:           "%s, %d %s %d",
-		AppDateMonth:          "%s %d",
-		AppCopiedChars:        "Copied %d characters",
-		AppCopiedLines:        "Copied %d lines",
-		AppDailyDraft:         "New daily note \"%s\": save to create it in %s",
-		AppSaveAsRootHint:     "/  (workspace root)",
-		AppSaveAsNameHint:     "note name",
-		AppSaveCancelled:      "Save cancelled",
-		AppSaveAsTitle:        "Save As",
-		AppSaveAsFolder:       "Folder",
-		AppSaveAsNewFolder:    "     new folder will be created",
-		AppSaveAsRoot:         "/  workspace root",
-		AppSaveAsName:         "Name",
-		AppSaveAsHelp:         "Tab switch field · ↑↓ folder · Enter save · Esc cancel",
-		AppExportNoNote:       "Open a note to export it",
-		AppExportFailed:       "Export failed: %s",
-		AppExportedStatus:     "\"%s\" exported",
-		AppExportedToast:      "Exported %s",
-		AppMovedNotes:         "Moved %d notes",
-		AppNeedsNvim:          "%s needs Neovim (nvim) on PATH",
-		AppMiniFilesFailed:    "Could not start mini.files: %s",
-		AppMiniFilesMissing:   "mini.files is not installed in Neovim (add nvim-mini/mini.files, or the LazyVim extra editor.mini-files)",
-		AppNeovimError:        "Neovim: %s",
-		AppLinkFinderHelp:     "# heading · ^ block · Esc type it yourself",
-		AppFinderNoNotes:      "   No matching notes",
-		AppFinderNoLinks:      "   No matching links",
-		AppFinderHelp:         "↑↓ move · Enter open here (jumps to the line) · Ctrl+T new tab · Esc close",
-		AppFinderLoading:      "Indexing text…",
-		AppOpenedNewTab:       "Opened in a new tab — %s has unsaved changes",
-		AppFinderLinkTitle:    "Link to Note",
-		AppFinderTitle:        "Find Note",
-		AppFinderPlaceholder:  "Search file names and text in every note…",
-		AppGraphTab:           "Graph",
-		AppGlobalGraphTab:     "Global graph",
-		AppHistoryOf:          "History of %s",
-		AppHistoryHelp:        " j/k move · Enter restore into the editor (u undoes it) · Esc close",
-		AppHistoryNoNote:      "History needs an open note",
-		AppHistoryNeverSaved:  "This note was never saved, so it has no history yet",
-		AppHistoryReading:     "Reading the history of %s…",
-		AppHistoryBadVersion:  "Could not read this version: %s",
-		AppHistoryNoGit:       "History needs git, and git is not installed",
-		AppHistoryNoRepo:      "No history: this vault is not a git repository",
-		AppHistoryUnreadable:  "Could not read the history: %s",
-		AppHistoryUntracked:   "%s is not in git yet: it was never committed",
-		AppHistoryStill:       "Still reading this version…",
-		AppHistorySame:        "The note already holds the version of %s",
-		AppHistoryRestored:    "Restored the version of %s (%s): u undoes it, save to keep it",
-		AppReading:            "Reading…",
-		AppRichUnavailable:    "Rich view unavailable: this terminal or pane cannot draw images",
-		AppUnknownDefaultView: "Unknown default_view %q — using split view",
-		AppViewChooserTitle:   "Choose your default view",
-		AppViewChooserSub:     "Pick how notes open when you start Misoku. Previews use a sample note.",
-		AppViewChooserRec:     "★ Recommended",
-		AppViewChooserMixed:   "Mixed view",
-		AppViewChooserMixedD:  "Rendered and editable in one clean, focused pane.",
-		AppViewChooserSplit:   "Split view",
-		AppViewChooserSplitD:  "Raw Markdown on the left, live preview on the right.",
-		AppViewChooserEditor:  "Markdown editor",
-		AppViewChooserEditorD: "Full-width raw Markdown with read-only note card above line 1.",
-		AppViewChooserRich:    "Rich view",
-		AppViewChooserRichD:   "Read-only typeset document rendered with terminal graphics.",
-		AppViewChooserRichH:   "Graphical page rendering (Kitty protocol)",
-		AppViewChooserRichB1:  "Proportional body & heading typography",
-		AppViewChooserRichB2:  "Crisp inline images, Mermaid diagrams & LaTeX math",
-		AppViewChooserRichB3:  "Read-only page with note card & heading minimap",
-		AppViewChooserRichN:   "Falls back to Mixed view if your terminal does not support graphics.",
-		AppViewChooserFoot:    "You can change it anytime in Settings or the palette ('Choose default view'). Space p / Space r / Space V switch views now.",
-		AppViewChooserHints:   "1-4 pick · ↑↓←→ move · Enter confirm · Esc keep Split",
-		AppViewChooserPal:     "Choose default view…",
-		AppViewChooserPalLong: "Opens the default view chooser so you can pick Mixed, Split, Markdown editor or Rich view for startup.",
-		AppViewChooserErr:     "Could not save default_view: %s",
-		AppRichTmuxOff:        "Rich view needs tmux passthrough: run tmux set -g allow-passthrough on, then reopen the terminal",
-		AppRichNoOutput:       "Rich view unavailable: the program has no image output",
-		AppRichNarrow:         "Rich view needs at least %d columns; this pane has %d",
-		AppRichSaveFirst:      "Rich view needs a saved note: save this draft first",
-		AppRichFailed:         "Rich view failed: %s",
-		AppNoLinksInNote:      "No links in this note",
-		AppLeaderFooter:       " These keys come from config.json · Esc to close",
-		AppLeaderEnlarge:      " … enlarge the terminal to see all",
-		AppLeaderThen:         " then",
-		AppNoSection:          "No section \"%s\" in this note",
-		AppNewNoteDraft:       "New note \"%s\": save to create it",
-		AppOpenTitle:          "Open %s?",
-		AppOpenWhy:            "The system may run it, or it is outside the vault.",
-		AppCouldNotOpen:       "Could not open %s: %s",
-		AppOpened:             "Opened %s",
-		AppNoLinkUnder:        "No link under the cursor",
-		AppNoPreviousNote:     "No previous note in this tab",
-		AppUnknownBorder:      "ui: unknown border %q (use rounded or single)",
-		AppChooseImage:        "Choose an image",
-		AppChooseVideo:        "Choose a video",
-		AppChooseAudio:        "Choose an audio file",
-		AppChooseFile:         "Choose a file",
-		AppChooseCover:        "Choose a cover image",
-		AppKindImage:          "image",
-		AppKindVideo:          "video",
-		AppKindAudio:          "audio",
-		AppKindFile:           "file",
-		AppKindCover:          "cover",
-		AppDialogOpened:       "%s… (a file dialog opened)",
-		AppAllFiles:           "All files",
-		AppAttached:           "Attached %s",
-		AppPasted:             "Pasted %s",
-		AppOpenNoteFirst:      "Open a note first",
-		AppAttachFailed:       "Could not attach file: %s",
-		AppCoverSet:           "Cover set to %s",
-		AppSavedWithFolder:    "%s — saved with the note's folder once you save",
-		AppBrowserFilter:      "Filter, or type a path and press Enter",
-		AppBrowserNotA:        "Not a %s: %s",
-		AppBrowserEmpty:       "   Nothing here",
-		AppBrowserHelp:        " Enter open/choose · ← or Backspace up · ~/path jumps · Esc cancel",
-		AppMenuFilter:         "Type to filter (/ for digits)…",
-		AppMenuNoItem:         " No item %s · Backspace or Esc",
-		AppMenuNumber:         " Number: %s_ · Enter picks it",
-		AppMenuSearchHint:     " Type or / to filter · ↑↓ Enter · Esc",
-		AppMessagesNone:       "No messages yet",
-		AppMessagesTitle:      "Messages",
-		AppCantCreate:         "Can't create %s: %s",
-		AppExistsOpened:       "%s already exists: opened it",
-		AppExists:             "%s already exists",
-		AppCreatesNote:        "Creates the note and opens it.",
-		AppCreatesFolder:      "Creates the folder.",
-		AppCreateTitle:        "CREATE %s",
-		AppCreateFailed:       "Create failed: %s",
-		AppCreated:            "Created %s",
+		AppDateLong:               "%s, %d %s %d",
+		AppDateMonth:              "%s %d",
+		AppCopiedChars:            "Copied %d characters",
+		AppCopiedLines:            "Copied %d lines",
+		AppDailyDraft:             "New daily note \"%s\": save to create it in %s",
+		AppSaveAsRootHint:         "/  (workspace root)",
+		AppSaveAsNameHint:         "note name",
+		AppSaveCancelled:          "Save cancelled",
+		AppSaveAsTitle:            "Save As",
+		AppSaveAsFolder:           "Folder",
+		AppSaveAsNewFolder:        "     new folder will be created",
+		AppSaveAsRoot:             "/  workspace root",
+		AppSaveAsName:             "Name",
+		AppSaveAsHelp:             "Tab switch field · ↑↓ folder · Enter save · Esc cancel",
+		AppExportNoNote:           "Open a note to export it",
+		AppExportFailed:           "Export failed: %s",
+		AppExportedStatus:         "\"%s\" exported",
+		AppExportedToast:          "Exported %s",
+		AppMovedNotes:             "Moved %d notes",
+		AppNeedsNvim:              "%s needs Neovim (nvim) on PATH",
+		AppMiniFilesFailed:        "Could not start mini.files: %s",
+		AppMiniFilesMissing:       "mini.files is not installed in Neovim (add nvim-mini/mini.files, or the LazyVim extra editor.mini-files)",
+		AppNeovimError:            "Neovim: %s",
+		AppLinkFinderHelp:         "# heading · ^ block · Esc type it yourself",
+		AppFinderNoNotes:          "   No matching notes",
+		AppFinderNoLinks:          "   No matching links",
+		AppFinderHelp:             "↑↓ move · Enter open here (jumps to the line) · Ctrl+T new tab · Esc close",
+		AppFinderLoading:          "Indexing text…",
+		AppOpenedNewTab:           "Opened in a new tab — %s has unsaved changes",
+		AppFinderLinkTitle:        "Link to Note",
+		AppFinderTitle:            "Find Note",
+		AppFinderPlaceholder:      "Search file names and text in every note…",
+		AppGraphTab:               "Graph",
+		AppGlobalGraphTab:         "Global graph",
+		AppHistoryOf:              "History of %s",
+		AppHistoryHelp:            " j/k move · Enter restore into the editor (u undoes it) · Esc close",
+		AppHistoryNoNote:          "History needs an open note",
+		AppHistoryNeverSaved:      "This note was never saved, so it has no history yet",
+		AppHistoryReading:         "Reading the history of %s…",
+		AppHistoryBadVersion:      "Could not read this version: %s",
+		AppHistoryNoGit:           "History needs git, and git is not installed",
+		AppHistoryNoRepo:          "No history: this vault is not a git repository",
+		AppHistoryUnreadable:      "Could not read the history: %s",
+		AppHistoryUntracked:       "%s is not in git yet: it was never committed",
+		AppHistoryStill:           "Still reading this version…",
+		AppHistorySame:            "The note already holds the version of %s",
+		AppHistoryRestored:        "Restored the version of %s (%s): u undoes it, save to keep it",
+		AppReading:                "Reading…",
+		AppRichUnavailable:        "Rich view unavailable: this terminal or pane cannot draw images",
+		AppUnknownDefaultView:     "Unknown default_view %q — using split view",
+		AppViewChooserTitle:       "Choose your default view",
+		AppViewChooserSub:         "Pick how notes open when you start Misoku. Previews use a sample note.",
+		AppViewChooserRec:         "★ Recommended",
+		AppViewChooserMixed:       "Mixed view",
+		AppViewChooserMixedD:      "Rendered and editable in one clean, focused pane.",
+		AppViewChooserSplit:       "Split view",
+		AppViewChooserSplitD:      "Raw Markdown on the left, live preview on the right.",
+		AppViewChooserEditor:      "Markdown editor",
+		AppViewChooserEditorD:     "Full-width raw Markdown with read-only note card above line 1.",
+		AppViewChooserRich:        "Rich view",
+		AppViewChooserRichD:       "Read-only typeset document rendered with terminal graphics.",
+		AppViewChooserRichH:       "Graphical page rendering (Kitty protocol)",
+		AppViewChooserRichB1:      "Proportional body & heading typography",
+		AppViewChooserRichB2:      "Crisp inline images, Mermaid diagrams & LaTeX math",
+		AppViewChooserRichB3:      "Read-only page with note card & heading minimap",
+		AppViewChooserRichN:       "Falls back to Mixed view if your terminal does not support graphics.",
+		AppViewChooserFoot:        "You can change it anytime in Settings or the palette ('Choose default view'). Space p / Space r / Space V switch views now.",
+		AppViewChooserHints:       "1-4 pick · ↑↓←→ move · Enter confirm · Esc keep Split",
+		AppViewChooserHintsCancel: "1-4 pick · ↑↓←→ move · Enter confirm · Esc cancel",
+		AppViewChooserPal:         "Choose default view…",
+		AppViewChooserPalLong:     "Opens the default view chooser so you can pick Mixed, Split, Markdown editor or Rich view for startup.",
+		AppViewChooserErr:         "Could not save default_view: %s",
+		AppRichTmuxOff:            "Rich view needs tmux passthrough: run tmux set -g allow-passthrough on, then reopen the terminal",
+		AppRichNoOutput:           "Rich view unavailable: the program has no image output",
+		AppRichNarrow:             "Rich view needs at least %d columns; this pane has %d",
+		AppRichSaveFirst:          "Rich view needs a saved note: save this draft first",
+		AppRichFailed:             "Rich view failed: %s",
+		AppNoLinksInNote:          "No links in this note",
+		AppLeaderFooter:           " These keys come from config.json · Esc to close",
+		AppLeaderEnlarge:          " … enlarge the terminal to see all",
+		AppLeaderThen:             " then",
+		AppNoSection:              "No section \"%s\" in this note",
+		AppNewNoteDraft:           "New note \"%s\": save to create it",
+		AppOpenTitle:              "Open %s?",
+		AppOpenWhy:                "The system may run it, or it is outside the vault.",
+		AppCouldNotOpen:           "Could not open %s: %s",
+		AppOpened:                 "Opened %s",
+		AppNoLinkUnder:            "No link under the cursor",
+		AppNoPreviousNote:         "No previous note in this tab",
+		AppUnknownBorder:          "ui: unknown border %q (use rounded or single)",
+		AppChooseImage:            "Choose an image",
+		AppChooseVideo:            "Choose a video",
+		AppChooseAudio:            "Choose an audio file",
+		AppChooseFile:             "Choose a file",
+		AppChooseCover:            "Choose a cover image",
+		AppKindImage:              "image",
+		AppKindVideo:              "video",
+		AppKindAudio:              "audio",
+		AppKindFile:               "file",
+		AppKindCover:              "cover",
+		AppDialogOpened:           "%s… (a file dialog opened)",
+		AppAllFiles:               "All files",
+		AppAttached:               "Attached %s",
+		AppPasted:                 "Pasted %s",
+		AppOpenNoteFirst:          "Open a note first",
+		AppAttachFailed:           "Could not attach file: %s",
+		AppCoverSet:               "Cover set to %s",
+		AppSavedWithFolder:        "%s — saved with the note's folder once you save",
+		AppBrowserFilter:          "Filter, or type a path and press Enter",
+		AppBrowserNotA:            "Not a %s: %s",
+		AppBrowserEmpty:           "   Nothing here",
+		AppBrowserHelp:            " Enter open/choose · ← or Backspace up · ~/path jumps · Esc cancel",
+		AppMenuFilter:             "Type to filter (/ for digits)…",
+		AppMenuNoItem:             " No item %s · Backspace or Esc",
+		AppMenuNumber:             " Number: %s_ · Enter picks it",
+		AppMenuSearchHint:         " Type or / to filter · ↑↓ Enter · Esc",
+		AppMessagesNone:           "No messages yet",
+		AppMessagesTitle:          "Messages",
+		AppCantCreate:             "Can't create %s: %s",
+		AppExistsOpened:           "%s already exists: opened it",
+		AppExists:                 "%s already exists",
+		AppCreatesNote:            "Creates the note and opens it.",
+		AppCreatesFolder:          "Creates the folder.",
+		AppCreateTitle:            "CREATE %s",
+		AppCreateFailed:           "Create failed: %s",
+		AppCreated:                "Created %s",
 	})
 	register(ES, map[Key]string{
-		AppDateLong:           "%s, %d %s %d",
-		AppDateMonth:          "%s %d",
-		AppCopiedChars:        "Se copiaron %d caracteres",
-		AppCopiedLines:        "Se copiaron %d líneas",
-		AppDailyDraft:         "Nueva nota diaria \"%s\": guárdala para crearla en %s",
-		AppSaveAsRootHint:     "/  (raíz del espacio de trabajo)",
-		AppSaveAsNameHint:     "nombre de la nota",
-		AppSaveCancelled:      "Guardado cancelado",
-		AppSaveAsTitle:        "Guardar como",
-		AppSaveAsFolder:       "Carpeta",
-		AppSaveAsNewFolder:    "     se creará una carpeta nueva",
-		AppSaveAsRoot:         "/  raíz del espacio de trabajo",
-		AppSaveAsName:         "Nombre",
-		AppSaveAsHelp:         "Tab cambia de campo · ↑↓ carpeta · Enter guarda · Esc cancela",
-		AppExportNoNote:       "Abre una nota para exportarla",
-		AppExportFailed:       "No se pudo exportar: %s",
-		AppExportedStatus:     "\"%s\" exportado",
-		AppExportedToast:      "Exportado %s",
-		AppMovedNotes:         "Se movieron %d notas",
-		AppNeedsNvim:          "%s necesita Neovim (nvim) en el PATH",
-		AppMiniFilesFailed:    "No se pudo iniciar mini.files: %s",
-		AppMiniFilesMissing:   "mini.files no está instalado en Neovim (añade nvim-mini/mini.files, o el extra de LazyVim editor.mini-files)",
-		AppNeovimError:        "Neovim: %s",
-		AppLinkFinderHelp:     "# título · ^ bloque · Esc lo escribes tú",
-		AppFinderNoNotes:      "   Ninguna nota coincide",
-		AppFinderNoLinks:      "   Ningún enlace coincide",
-		AppFinderHelp:         "↑↓ mueve · Enter abre aquí (salta a la línea) · Ctrl+T pestaña nueva · Esc cierra",
-		AppFinderLoading:      "Indexando texto…",
-		AppOpenedNewTab:       "Se abrió en una pestaña nueva — %s tiene cambios sin guardar",
-		AppFinderLinkTitle:    "Enlazar a una nota",
-		AppFinderTitle:        "Buscar nota",
-		AppFinderPlaceholder:  "Busca nombres de archivo y texto en todas las notas…",
-		AppGraphTab:           "Grafo",
-		AppGlobalGraphTab:     "Grafo global",
-		AppHistoryOf:          "Historial de %s",
-		AppHistoryHelp:        " j/k mueve · Enter restaura en el editor (u lo deshace) · Esc cierra",
-		AppHistoryNoNote:      "El historial necesita una nota abierta",
-		AppHistoryNeverSaved:  "Esta nota nunca se guardó, así que aún no tiene historial",
-		AppHistoryReading:     "Leyendo el historial de %s…",
-		AppHistoryBadVersion:  "No se pudo leer esta versión: %s",
-		AppHistoryNoGit:       "El historial necesita git, y git no está instalado",
-		AppHistoryNoRepo:      "Sin historial: este vault no es un repositorio git",
-		AppHistoryUnreadable:  "No se pudo leer el historial: %s",
-		AppHistoryUntracked:   "%s aún no está en git: nunca se hizo commit",
-		AppHistoryStill:       "Todavía se está leyendo esta versión…",
-		AppHistorySame:        "La nota ya tiene la versión del %s",
-		AppHistoryRestored:    "Se restauró la versión del %s (%s): u lo deshace, guarda para conservarla",
-		AppReading:            "Leyendo…",
-		AppRichUnavailable:    "La vista rica no está disponible: esta terminal o este panel no pueden dibujar imágenes",
-		AppUnknownDefaultView: "Valor desconocido en default_view %q — usando vista dividida",
-		AppViewChooserTitle:   "Elige tu vista por defecto",
-		AppViewChooserSub:     "Elige cómo se abren las notas al iniciar Misoku. Las vistas previas usan una nota de ejemplo.",
-		AppViewChooserRec:     "★ Recomendada",
-		AppViewChooserMixed:   "Vista mixta",
-		AppViewChooserMixedD:  "Renderizada y editable en un solo panel limpio.",
-		AppViewChooserSplit:   "Vista dividida",
-		AppViewChooserSplitD:  "Markdown sin formato a la izquierda, vista previa a la derecha.",
-		AppViewChooserEditor:  "Editor Markdown",
-		AppViewChooserEditorD: "Markdown a todo el ancho con tarjeta de nota de solo lectura arriba.",
-		AppViewChooserRich:    "Vista rica",
-		AppViewChooserRichD:   "Página tipográfica de solo lectura con gráficos de terminal.",
-		AppViewChooserRichH:   "Renderizado gráfico de página (protocolo Kitty)",
-		AppViewChooserRichB1:  "Tipografía proporcional para cuerpo y títulos",
-		AppViewChooserRichB2:  "Imágenes en línea, diagramas Mermaid y fórmulas LaTeX",
-		AppViewChooserRichB3:  "Vista de solo lectura con tarjeta de nota y minimapa",
-		AppViewChooserRichN:   "Vuelve a Vista mixta si tu terminal no soporta gráficos.",
-		AppViewChooserFoot:    "Puedes cambiarla cuando quieras en Ajustes o en la paleta ('Elegir vista por defecto'). Space p / Space r / Space V cambian la vista ahora.",
-		AppViewChooserHints:   "1-4 elegir · ↑↓←→ mover · Enter confirmar · Esc dejar Dividida",
-		AppViewChooserPal:     "Elegir vista por defecto…",
-		AppViewChooserPalLong: "Abre el selector de vista por defecto para elegir Vista mixta, Dividida, Editor Markdown o Vista rica al iniciar.",
-		AppViewChooserErr:     "No se pudo guardar default_view: %s",
-		AppRichTmuxOff:        "La vista rica necesita passthrough en tmux: ejecuta tmux set -g allow-passthrough on y vuelve a abrir la terminal",
-		AppRichNoOutput:       "La vista rica no está disponible: el programa no tiene salida de imágenes",
-		AppRichNarrow:         "La vista rica necesita al menos %d columnas; este panel tiene %d",
-		AppRichSaveFirst:      "La vista rica necesita una nota guardada: guarda este borrador primero",
-		AppRichFailed:         "La vista rica falló: %s",
-		AppNoLinksInNote:      "No hay enlaces en esta nota",
-		AppLeaderFooter:       " Estas teclas vienen de config.json · Esc cierra",
-		AppLeaderEnlarge:      " … agranda la terminal para verlas todas",
-		AppLeaderThen:         " y luego",
-		AppNoSection:          "No hay ninguna sección \"%s\" en esta nota",
-		AppNewNoteDraft:       "Nota nueva \"%s\": guárdala para crearla",
-		AppOpenTitle:          "¿Abrir %s?",
-		AppOpenWhy:            "El sistema podría ejecutarlo, o está fuera del vault.",
-		AppCouldNotOpen:       "No se pudo abrir %s: %s",
-		AppOpened:             "Abierto %s",
-		AppNoLinkUnder:        "No hay ningún enlace bajo el cursor",
-		AppNoPreviousNote:     "No hay una nota anterior en esta pestaña",
-		AppUnknownBorder:      "ui: borde desconocido %q (usa rounded o single)",
-		AppChooseImage:        "Elige una imagen",
-		AppChooseVideo:        "Elige un video",
-		AppChooseAudio:        "Elige un archivo de audio",
-		AppChooseFile:         "Elige un archivo",
-		AppChooseCover:        "Elige una imagen de portada",
-		AppKindImage:          "imagen",
-		AppKindVideo:          "video",
-		AppKindAudio:          "audio",
-		AppKindFile:           "archivo",
-		AppKindCover:          "portada",
-		AppDialogOpened:       "%s… (se abrió un diálogo de archivos)",
-		AppAllFiles:           "Todos los archivos",
-		AppAttached:           "Adjuntado %s",
-		AppPasted:             "Pegado %s",
-		AppOpenNoteFirst:      "Primero abre una nota",
-		AppAttachFailed:       "No se pudo adjuntar el archivo: %s",
-		AppCoverSet:           "Portada: %s",
-		AppSavedWithFolder:    "%s — se guarda en la carpeta de la nota cuando la guardes",
-		AppBrowserFilter:      "Filtra, o escribe una ruta y pulsa Enter",
-		AppBrowserNotA:        "No es un archivo de tipo %s: %s",
-		AppBrowserEmpty:       "   Aquí no hay nada",
-		AppBrowserHelp:        " Enter abre/elige · ← o Retroceso sube · ~/ruta salta · Esc cancela",
-		AppMenuFilter:         "Escribe para filtrar (/ para dígitos)…",
-		AppMenuNoItem:         " No hay elemento %s · Retroceso o Esc",
-		AppMenuNumber:         " Número: %s_ · Enter lo elige",
-		AppMenuSearchHint:     " Escribe o / para filtrar · ↑↓ Enter · Esc",
-		AppMessagesNone:       "Todavía no hay mensajes",
-		AppMessagesTitle:      "Mensajes",
-		AppCantCreate:         "No se puede crear %s: %s",
-		AppExistsOpened:       "%s ya existe: se abrió",
-		AppExists:             "%s ya existe",
-		AppCreatesNote:        "Crea la nota y la abre.",
-		AppCreatesFolder:      "Crea la carpeta.",
-		AppCreateTitle:        "CREAR %s",
-		AppCreateFailed:       "No se pudo crear: %s",
-		AppCreated:            "Creado %s",
+		AppDateLong:               "%s, %d %s %d",
+		AppDateMonth:              "%s %d",
+		AppCopiedChars:            "Se copiaron %d caracteres",
+		AppCopiedLines:            "Se copiaron %d líneas",
+		AppDailyDraft:             "Nueva nota diaria \"%s\": guárdala para crearla en %s",
+		AppSaveAsRootHint:         "/  (raíz del espacio de trabajo)",
+		AppSaveAsNameHint:         "nombre de la nota",
+		AppSaveCancelled:          "Guardado cancelado",
+		AppSaveAsTitle:            "Guardar como",
+		AppSaveAsFolder:           "Carpeta",
+		AppSaveAsNewFolder:        "     se creará una carpeta nueva",
+		AppSaveAsRoot:             "/  raíz del espacio de trabajo",
+		AppSaveAsName:             "Nombre",
+		AppSaveAsHelp:             "Tab cambia de campo · ↑↓ carpeta · Enter guarda · Esc cancela",
+		AppExportNoNote:           "Abre una nota para exportarla",
+		AppExportFailed:           "No se pudo exportar: %s",
+		AppExportedStatus:         "\"%s\" exportado",
+		AppExportedToast:          "Exportado %s",
+		AppMovedNotes:             "Se movieron %d notas",
+		AppNeedsNvim:              "%s necesita Neovim (nvim) en el PATH",
+		AppMiniFilesFailed:        "No se pudo iniciar mini.files: %s",
+		AppMiniFilesMissing:       "mini.files no está instalado en Neovim (añade nvim-mini/mini.files, o el extra de LazyVim editor.mini-files)",
+		AppNeovimError:            "Neovim: %s",
+		AppLinkFinderHelp:         "# título · ^ bloque · Esc lo escribes tú",
+		AppFinderNoNotes:          "   Ninguna nota coincide",
+		AppFinderNoLinks:          "   Ningún enlace coincide",
+		AppFinderHelp:             "↑↓ mueve · Enter abre aquí (salta a la línea) · Ctrl+T pestaña nueva · Esc cierra",
+		AppFinderLoading:          "Indexando texto…",
+		AppOpenedNewTab:           "Se abrió en una pestaña nueva — %s tiene cambios sin guardar",
+		AppFinderLinkTitle:        "Enlazar a una nota",
+		AppFinderTitle:            "Buscar nota",
+		AppFinderPlaceholder:      "Busca nombres de archivo y texto en todas las notas…",
+		AppGraphTab:               "Grafo",
+		AppGlobalGraphTab:         "Grafo global",
+		AppHistoryOf:              "Historial de %s",
+		AppHistoryHelp:            " j/k mueve · Enter restaura en el editor (u lo deshace) · Esc cierra",
+		AppHistoryNoNote:          "El historial necesita una nota abierta",
+		AppHistoryNeverSaved:      "Esta nota nunca se guardó, así que aún no tiene historial",
+		AppHistoryReading:         "Leyendo el historial de %s…",
+		AppHistoryBadVersion:      "No se pudo leer esta versión: %s",
+		AppHistoryNoGit:           "El historial necesita git, y git no está instalado",
+		AppHistoryNoRepo:          "Sin historial: este vault no es un repositorio git",
+		AppHistoryUnreadable:      "No se pudo leer el historial: %s",
+		AppHistoryUntracked:       "%s aún no está en git: nunca se hizo commit",
+		AppHistoryStill:           "Todavía se está leyendo esta versión…",
+		AppHistorySame:            "La nota ya tiene la versión del %s",
+		AppHistoryRestored:        "Se restauró la versión del %s (%s): u lo deshace, guarda para conservarla",
+		AppReading:                "Leyendo…",
+		AppRichUnavailable:        "La vista rica no está disponible: esta terminal o este panel no pueden dibujar imágenes",
+		AppUnknownDefaultView:     "Valor desconocido en default_view %q — usando vista dividida",
+		AppViewChooserTitle:       "Elige tu vista por defecto",
+		AppViewChooserSub:         "Elige cómo se abren las notas al iniciar Misoku. Las vistas previas usan una nota de ejemplo.",
+		AppViewChooserRec:         "★ Recomendada",
+		AppViewChooserMixed:       "Vista mixta",
+		AppViewChooserMixedD:      "Renderizada y editable en un solo panel limpio.",
+		AppViewChooserSplit:       "Vista dividida",
+		AppViewChooserSplitD:      "Markdown sin formato a la izquierda, vista previa a la derecha.",
+		AppViewChooserEditor:      "Editor Markdown",
+		AppViewChooserEditorD:     "Markdown a todo el ancho con tarjeta de nota de solo lectura arriba.",
+		AppViewChooserRich:        "Vista rica",
+		AppViewChooserRichD:       "Página tipográfica de solo lectura con gráficos de terminal.",
+		AppViewChooserRichH:       "Renderizado gráfico de página (protocolo Kitty)",
+		AppViewChooserRichB1:      "Tipografía proporcional para cuerpo y títulos",
+		AppViewChooserRichB2:      "Imágenes en línea, diagramas Mermaid y fórmulas LaTeX",
+		AppViewChooserRichB3:      "Vista de solo lectura con tarjeta de nota y minimapa",
+		AppViewChooserRichN:       "Vuelve a Vista mixta si tu terminal no soporta gráficos.",
+		AppViewChooserFoot:        "Puedes cambiarla cuando quieras en Ajustes o en la paleta ('Elegir vista por defecto'). Space p / Space r / Space V cambian la vista ahora.",
+		AppViewChooserHints:       "1-4 elegir · ↑↓←→ mover · Enter confirmar · Esc dejar Dividida",
+		AppViewChooserHintsCancel: "1-4 elegir · ↑↓←→ mover · Enter confirmar · Esc cancelar",
+		AppViewChooserPal:         "Elegir vista por defecto…",
+		AppViewChooserPalLong:     "Abre el selector de vista por defecto para elegir Vista mixta, Dividida, Editor Markdown o Vista rica al iniciar.",
+		AppViewChooserErr:         "No se pudo guardar default_view: %s",
+		AppRichTmuxOff:            "La vista rica necesita passthrough en tmux: ejecuta tmux set -g allow-passthrough on y vuelve a abrir la terminal",
+		AppRichNoOutput:           "La vista rica no está disponible: el programa no tiene salida de imágenes",
+		AppRichNarrow:             "La vista rica necesita al menos %d columnas; este panel tiene %d",
+		AppRichSaveFirst:          "La vista rica necesita una nota guardada: guarda este borrador primero",
+		AppRichFailed:             "La vista rica falló: %s",
+		AppNoLinksInNote:          "No hay enlaces en esta nota",
+		AppLeaderFooter:           " Estas teclas vienen de config.json · Esc cierra",
+		AppLeaderEnlarge:          " … agranda la terminal para verlas todas",
+		AppLeaderThen:             " y luego",
+		AppNoSection:              "No hay ninguna sección \"%s\" en esta nota",
+		AppNewNoteDraft:           "Nota nueva \"%s\": guárdala para crearla",
+		AppOpenTitle:              "¿Abrir %s?",
+		AppOpenWhy:                "El sistema podría ejecutarlo, o está fuera del vault.",
+		AppCouldNotOpen:           "No se pudo abrir %s: %s",
+		AppOpened:                 "Abierto %s",
+		AppNoLinkUnder:            "No hay ningún enlace bajo el cursor",
+		AppNoPreviousNote:         "No hay una nota anterior en esta pestaña",
+		AppUnknownBorder:          "ui: borde desconocido %q (usa rounded o single)",
+		AppChooseImage:            "Elige una imagen",
+		AppChooseVideo:            "Elige un video",
+		AppChooseAudio:            "Elige un archivo de audio",
+		AppChooseFile:             "Elige un archivo",
+		AppChooseCover:            "Elige una imagen de portada",
+		AppKindImage:              "imagen",
+		AppKindVideo:              "video",
+		AppKindAudio:              "audio",
+		AppKindFile:               "archivo",
+		AppKindCover:              "portada",
+		AppDialogOpened:           "%s… (se abrió un diálogo de archivos)",
+		AppAllFiles:               "Todos los archivos",
+		AppAttached:               "Adjuntado %s",
+		AppPasted:                 "Pegado %s",
+		AppOpenNoteFirst:          "Primero abre una nota",
+		AppAttachFailed:           "No se pudo adjuntar el archivo: %s",
+		AppCoverSet:               "Portada: %s",
+		AppSavedWithFolder:        "%s — se guarda en la carpeta de la nota cuando la guardes",
+		AppBrowserFilter:          "Filtra, o escribe una ruta y pulsa Enter",
+		AppBrowserNotA:            "No es un archivo de tipo %s: %s",
+		AppBrowserEmpty:           "   Aquí no hay nada",
+		AppBrowserHelp:            " Enter abre/elige · ← o Retroceso sube · ~/ruta salta · Esc cancela",
+		AppMenuFilter:             "Escribe para filtrar (/ para dígitos)…",
+		AppMenuNoItem:             " No hay elemento %s · Retroceso o Esc",
+		AppMenuNumber:             " Número: %s_ · Enter lo elige",
+		AppMenuSearchHint:         " Escribe o / para filtrar · ↑↓ Enter · Esc",
+		AppMessagesNone:           "Todavía no hay mensajes",
+		AppMessagesTitle:          "Mensajes",
+		AppCantCreate:             "No se puede crear %s: %s",
+		AppExistsOpened:           "%s ya existe: se abrió",
+		AppExists:                 "%s ya existe",
+		AppCreatesNote:            "Crea la nota y la abre.",
+		AppCreatesFolder:          "Crea la carpeta.",
+		AppCreateTitle:            "CREAR %s",
+		AppCreateFailed:           "No se pudo crear: %s",
+		AppCreated:                "Creado %s",
 	})
 }
 
