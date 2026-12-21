@@ -249,11 +249,13 @@ func (c *viewChooser) view(m *Model) string {
 		cardW := max((gridW-gapX)/2, 36)
 		gridW = cardW*2 + gapX
 		cardH := max((availH-1)/2, 10)
-		miniH := max(cardH-4, 4)
+		// Each card has 3 fixed chrome lines (top border, headLine, bottom border);
+		// remaining bodyH is shared between wrapped description and miniature.
+		bodyH := max(cardH-3, 5)
 
 		var cards [4]string
 		for i := range 4 {
-			cards[i] = c.renderCard(i, cardW, miniH, th)
+			cards[i] = c.renderCard(i, cardW, bodyH, 0, th)
 		}
 		topRow := lipgloss.JoinHorizontal(lipgloss.Top, cards[0], strings.Repeat(" ", gapX), cards[1])
 		botRow := lipgloss.JoinHorizontal(lipgloss.Top, cards[2], strings.Repeat(" ", gapX), cards[3])
@@ -274,13 +276,24 @@ func (c *viewChooser) view(m *Model) string {
 	} else {
 		cardW := min(max(w-4, 40), 76)
 		gridW = cardW
-		// Each narrow card has 4 chrome lines (top border, head, desc, bottom border).
-		miniH := min(max((availH-16)/4, 2), 4)
+		innerW := max(cardW-4, 20)
+		maxDesc := 2
+		if availH < 24 {
+			maxDesc = 1
+		}
+		totalDesc := 0
+		var descCounts [4]int
+		for i := range 4 {
+			descCounts[i] = len(wrapWords(chooserOptions[i].desc(), innerW, maxDesc))
+			totalDesc += descCounts[i]
+		}
+		// Each narrow card has 3 chrome lines (top border, head, bottom border) plus wrapped desc lines.
+		miniH := min(max((availH-12-totalDesc)/4, 2), 4)
 
 		var cards [4]string
 		var heights [4]int
 		for i := range 4 {
-			cards[i] = c.renderCard(i, cardW, miniH, th)
+			cards[i] = c.renderCard(i, cardW, descCounts[i]+miniH, maxDesc, th)
 			heights[i] = strings.Count(cards[i], "\n") + 1
 		}
 		grid = strings.Join(cards[:], "\n")
@@ -301,7 +314,7 @@ func (c *viewChooser) view(m *Model) string {
 	return ui.Fit(placed, w, h, baseBg)
 }
 
-func (c *viewChooser) renderCard(idx, cardW, miniH int, th theme.Theme) string {
+func (c *viewChooser) renderCard(idx, cardW, bodyH, maxDesc int, th theme.Theme) string {
 	opt := chooserOptions[idx]
 	selected := idx == c.sel
 	innerW := max(cardW-4, 20)
@@ -334,11 +347,96 @@ func (c *viewChooser) renderCard(idx, cardW, miniH int, th theme.Theme) string {
 		headLine = ansi.Truncate(left, innerW, "…")
 	}
 
-	descLine := lipgloss.NewStyle().Foreground(th.GreyFg2).Render(ui.Truncate(opt.desc(), innerW))
+	if maxDesc <= 0 {
+		maxDesc = max(bodyH-4, 1)
+	}
+	descSt := lipgloss.NewStyle().Foreground(th.GreyFg2)
+	wrapped := wrapWords(opt.desc(), innerW, maxDesc)
+	descLines := make([]string, len(wrapped))
+	for i, l := range wrapped {
+		descLines[i] = descSt.Render(l)
+	}
+	descBlock := strings.Join(descLines, "\n")
+	miniH := max(bodyH-len(wrapped), 1)
 	mini := c.renderMiniature(opt.value, innerW, miniH, th)
 
-	body := lipgloss.JoinVertical(lipgloss.Left, headLine, descLine, mini)
+	body := lipgloss.JoinVertical(lipgloss.Left, headLine, descBlock, mini)
 	return cardStyle.Render(body)
+}
+
+// wrapWords word-wraps plain text to at most maxLines lines of width columns.
+// It truncates with "…" only on the last line when remaining words do not fit.
+func wrapWords(text string, width, maxLines int) []string {
+	if width <= 0 || maxLines <= 0 {
+		return nil
+	}
+	words := strings.Fields(text)
+	if len(words) == 0 {
+		return []string{""}
+	}
+	var lines []string
+	cur := ""
+	curW := 0
+	for i, w := range words {
+		ww := ansi.StringWidth(w)
+		if cur == "" {
+			if ww > width {
+				// Single word wider than the line: truncate cleanly.
+				lines = append(lines, ui.Truncate(w, width))
+				if len(lines) == maxLines {
+					return lines
+				}
+				continue
+			}
+			cur = w
+			curW = ww
+			continue
+		}
+		if curW+1+ww <= width {
+			cur += " " + w
+			curW += 1 + ww
+			continue
+		}
+		if len(lines)+1 == maxLines {
+			// Last allowed line: append remaining text and truncate with "…".
+			rest := cur + " " + strings.Join(words[i:], " ")
+			lines = append(lines, ui.Truncate(rest, width))
+			return lines
+		}
+		lines = append(lines, cur)
+		if ww > width {
+			cur = ui.Truncate(w, width)
+			curW = ansi.StringWidth(cur)
+		} else {
+			cur = w
+			curW = ww
+		}
+	}
+	if cur != "" {
+		lines = append(lines, cur)
+	}
+	return lines
+}
+
+// wrapPrefixed word-wraps text with a prefix on the first line and a hanging
+// indent on continuation lines, keeping every line within width columns.
+func wrapPrefixed(firstPrefix, contPrefix, text string, width, maxLines int) []string {
+	if width <= 0 || maxLines <= 0 {
+		return nil
+	}
+	pw := ansi.StringWidth(firstPrefix)
+	cw := ansi.StringWidth(contPrefix)
+	bodyW := max(width-max(pw, cw), 4)
+	raw := wrapWords(text, bodyW, maxLines)
+	out := make([]string, len(raw))
+	for i, l := range raw {
+		if i == 0 {
+			out[i] = firstPrefix + l
+		} else {
+			out[i] = contPrefix + l
+		}
+	}
+	return out
 }
 
 func (c *viewChooser) renderMiniature(kind string, w, h int, th theme.Theme) string {
@@ -604,33 +702,47 @@ func renderRichDescription(w, h int, th theme.Theme) string {
 	textSt := lipgloss.NewStyle().Foreground(th.Fg)
 	noteSt := lipgloss.NewStyle().Foreground(th.GreyFg2).Italic(true)
 
-	all := []string{
-		headSt.Render(ui.Truncate("󰋩  "+i18n.T(i18n.AppViewChooserRichH), w)),
-		bulletSt.Render("• ") + textSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserRichB1), max(w-2, 8))),
-		bulletSt.Render("• ") + textSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserRichB2), max(w-2, 8))),
-		bulletSt.Render("• ") + textSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserRichB3), max(w-2, 8))),
-		"",
-		noteSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserRichN), w)),
+	// Wrap the fallback note first so it is always visible when height allows.
+	noteWrapped := wrapWords(i18n.T(i18n.AppViewChooserRichN), w, max(h, 1))
+	noteLines := make([]string, len(noteWrapped))
+	for i, l := range noteWrapped {
+		noteLines[i] = noteSt.Render(l)
 	}
-	if h <= 3 {
-		all = []string{
-			headSt.Render(ui.Truncate("󰋩  "+i18n.T(i18n.AppViewChooserRichB1), w)),
-			noteSt.Render(ui.Truncate(i18n.T(i18n.AppViewChooserRichN), w)),
+
+	topH := h - len(noteLines)
+	var topLines []string
+	if topH > 0 {
+		for _, l := range wrapPrefixed("󰋩  ", "   ", i18n.T(i18n.AppViewChooserRichH), w, topH) {
+			topLines = append(topLines, headSt.Render(l))
+		}
+		bullets := []i18n.Key{i18n.AppViewChooserRichB1, i18n.AppViewChooserRichB2, i18n.AppViewChooserRichB3}
+		for _, bk := range bullets {
+			rem := topH - len(topLines)
+			if rem <= 0 {
+				break
+			}
+			wrapped := wrapWords(i18n.T(bk), max(w-2, 8), rem)
+			for j, l := range wrapped {
+				if j == 0 {
+					topLines = append(topLines, bulletSt.Render("• ")+textSt.Render(l))
+				} else {
+					topLines = append(topLines, "  "+textSt.Render(l))
+				}
+			}
 		}
 	}
+
 	out := make([]string, 0, h)
-	for _, l := range all {
-		if len(out) >= h {
-			break
-		}
-		out = append(out, l)
+	out = append(out, topLines...)
+	if len(topLines) > 0 && len(out)+1+len(noteLines) <= h {
+		out = append(out, "")
+	}
+	out = append(out, noteLines...)
+	if len(out) > h {
+		out = out[:h]
 	}
 	for len(out) < h {
 		out = append(out, "")
-	}
-	// Avoid leaving a dangling table top border as the very last clipped row.
-	if len(out) > 0 && strings.HasPrefix(strings.TrimSpace(ansi.Strip(out[len(out)-1])), "┌") {
-		out[len(out)-1] = ""
 	}
 	return strings.Join(out, "\n")
 }

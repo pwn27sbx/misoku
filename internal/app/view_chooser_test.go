@@ -242,3 +242,128 @@ func TestViewChooserWideMiniaturesComplete(t *testing.T) {
 		}
 	}
 }
+
+// joinCardText extracts text from box-bordered card rows (removing border
+// characters) and collapses whitespace so wrapped phrases can be matched
+// reliably across lines.
+func joinCardText(v string) string {
+	var parts []string
+	for _, line := range strings.Split(v, "\n") {
+		for _, seg := range strings.Split(line, "│") {
+			seg = strings.TrimSpace(seg)
+			if seg == "" || strings.Trim(seg, "╭╮╰╯─ ") == "" {
+				continue
+			}
+			parts = append(parts, seg)
+		}
+	}
+	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
+}
+
+func TestViewChooserWrapsDescriptionsAndRichText(t *testing.T) {
+	store, cfgPath := newChooserVault(t)
+	sizes := []struct {
+		name string
+		w, h int
+	}{
+		{"wide 200x50", 200, 50},
+		{"narrow 80x40", 80, 40},
+	}
+	langs := []struct {
+		name string
+		lang i18n.Lang
+	}{
+		{"EN", i18n.EN},
+		{"ES", i18n.ES},
+	}
+
+	prev := i18n.Current()
+	defer i18n.Set(prev)
+
+	for _, lg := range langs {
+		for _, sz := range sizes {
+			t.Run(lg.name+" "+sz.name, func(t *testing.T) {
+				i18n.Set(lg.lang)
+				h := newHarnessSize(t, sz.w, sz.h, store, app.WithConfigPath(cfgPath), app.WithChooseView(true))
+				v := ansi.Strip(h.m.View())
+
+				// No rendered line may exceed the terminal width, and every bordered
+				// card row must stay within the card's border width.
+				for i, line := range strings.Split(v, "\n") {
+					if lw := ansi.StringWidth(line); lw > sz.w {
+						t.Errorf("row %d overflows terminal width (%d > %d): %q", i, lw, sz.w, line)
+					}
+					if strings.Contains(line, "╭") && strings.Contains(line, "╮") {
+						// Verify top borders are not clipped.
+						if strings.Count(line, "╭") != strings.Count(line, "╮") {
+							t.Errorf("row %d mismatched card top borders: %q", i, line)
+						}
+					}
+				}
+				if n := strings.Count(v, "╮"); n < 4 {
+					t.Errorf("expected at least 4 intact card top-right borders, got %d:\n%s", n, v)
+				}
+				if n := strings.Count(v, "╯"); n < 4 {
+					t.Errorf("expected at least 4 intact card bottom-right borders, got %d:\n%s", n, v)
+				}
+
+				joined := joinCardText(v)
+				// For 2-column wide layout, split into left and right halves so
+				// left-card wrapped lines don't interleave with right-card lines.
+				if sz.w >= 90 {
+					var leftRows, rightRows []string
+					mid := sz.w / 2
+					for _, line := range strings.Split(v, "\n") {
+						leftRows = append(leftRows, ansi.Truncate(line, mid, ""))
+						rightRows = append(rightRows, ansi.Cut(line, mid, sz.w))
+					}
+					joined = joinCardText(strings.Join(leftRows, "\n")) + " " + joinCardText(strings.Join(rightRows, "\n"))
+				}
+
+				for _, want := range []string{
+					i18n.T(i18n.AppViewChooserEditorD),
+					i18n.T(i18n.AppViewChooserRichD),
+					i18n.T(i18n.AppViewChooserRichN),
+				} {
+					if !strings.Contains(joined, want) {
+						t.Errorf("missing full wrapped text %q\njoined:\n%s\nview:\n%s", want, joined, v)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestViewChooserHonestHeaderAndFooterMentionSettings(t *testing.T) {
+	prev := i18n.Current()
+	defer i18n.Set(prev)
+
+	cases := []struct {
+		lang     i18n.Lang
+		wantSub  string
+		wantFoot string
+	}{
+		{
+			lang:     i18n.EN,
+			wantSub:  "Pick how notes open when you start Misoku. Previews use a sample note.",
+			wantFoot: "You can change it anytime in Settings or the palette ('Choose default view'). Space p / Space r / Space V switch views now.",
+		},
+		{
+			lang:     i18n.ES,
+			wantSub:  "Elige cómo se abren las notas al iniciar Misoku. Las vistas previas usan una nota de ejemplo.",
+			wantFoot: "Puedes cambiarla cuando quieras en Ajustes o en la paleta ('Elegir vista por defecto'). Space p / Space r / Space V cambian la vista ahora.",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(string(tc.lang), func(t *testing.T) {
+			i18n.Set(tc.lang)
+			if got := i18n.T(i18n.AppViewChooserSub); got != tc.wantSub {
+				t.Errorf("AppViewChooserSub = %q, want %q", got, tc.wantSub)
+			}
+			if got := i18n.T(i18n.AppViewChooserFoot); got != tc.wantFoot {
+				t.Errorf("AppViewChooserFoot = %q, want %q", got, tc.wantFoot)
+			}
+		})
+	}
+}
