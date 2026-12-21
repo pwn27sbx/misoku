@@ -491,9 +491,9 @@ func TestOtherMessagesDrawAsOnTheBase(t *testing.T) {
 		want  string
 	}{
 		{false, 80, "  NORMAL  󰈙 doc.md   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
-		{false, 120, "  NORMAL  󰈙 doc.md   a long message that is not a 󰈭 1 word   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
+		{false, 120, "  NORMAL  󰈙 doc.md   a long message that is not … 󰈭 1 word   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
 		{true, 80, "  NORMAL  󰈙 doc.md   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
-		{true, 120, "  NORMAL  󰈙 doc.md   a long message that is not a 󰈭 1 word   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
+		{true, 120, "  NORMAL  󰈙 doc.md   a long message that is not … 󰈭 1 word   Markdown  󰓦 synced just now  󰉋  vault   Ln 1, Col 1 "},
 	} {
 		h.send(core.StatusMsg{Text: long, Error: c.isErr})
 		if bar := barAt(h, c.width); bar != c.want {

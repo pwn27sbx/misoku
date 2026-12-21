@@ -264,8 +264,22 @@ func (m *Model) statusline() string {
 	}
 	if msg != "" {
 		room := m.width - lipgloss.Width(left) - lipgloss.Width(right) - 1
-		if lipgloss.Width(msg) > room {
-			msg = ui.FitLine(msg, max(room, 0), fill)
+		if room <= 2 {
+			msg = ""
+		} else if lipgloss.Width(msg) > room {
+			// When an error message carries the trailing ":messages" hint,
+			// drop the hint before truncating the error text with "…" so
+			// compact stop notices keep their full key binding intact.
+			if m.statusErr {
+				hint := fill.Foreground(th.GreyFg).Render(i18n.T(i18n.AppErrorHint))
+				if trimmed, cut := strings.CutSuffix(msg, hint); cut && lipgloss.Width(trimmed) <= room {
+					msg = ui.FitLine(msg, room, fill)
+				} else {
+					msg = ui.FitLineEllipsis(msg, room, fill)
+				}
+			} else {
+				msg = ui.FitLineEllipsis(msg, room, fill)
+			}
 		}
 		left += msg
 	}

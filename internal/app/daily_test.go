@@ -157,7 +157,7 @@ func TestDefaultDailyAndTemplatesDirFollowLanguageWithLegacyFallback(t *testing.
 		}
 		h.keys("i/template")
 		h.key(tea.KeyEnter)
-		if bar := statusBar(h); !strings.Contains(bar, "folder Template") {
+		if bar := statusBar(h); !strings.Contains(bar, "folder Templat") {
 			t.Fatalf("expected status bar to name Templates folder, got:\n%s", bar)
 		}
 	})
@@ -182,7 +182,7 @@ func TestDefaultDailyAndTemplatesDirFollowLanguageWithLegacyFallback(t *testing.
 		}
 		h.keys("i/template")
 		h.key(tea.KeyEnter)
-		if bar := statusBar(h); !strings.Contains(bar, "Plantil") {
+		if bar := statusBar(h); !strings.Contains(bar, "Planti") {
 			t.Fatalf("expected status bar to name legacy Plantillas folder, got:\n%s", bar)
 		}
 	})

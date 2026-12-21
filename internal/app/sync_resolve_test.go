@@ -588,7 +588,7 @@ func TestStopSharingTheLineKeepsTheParts(t *testing.T) {
 	writeOutside(t, vault, "mine.md", "mine")
 	h.finish(h.update(app.SyncNowMsg{}))
 	got := barAt(h, 120)
-	for _, want := range []string{"Markdown", "Ln 1, Col 1", "Sync: offline"} {
+	for _, want := range []string{"Markdown", "Ln 1, Col 1", "Sync: offlin…"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the bar draws as for any other message (%q):\n%s", want, got)
 		}
