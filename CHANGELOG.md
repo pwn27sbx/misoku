@@ -6,11 +6,11 @@ version comes from the tag, so nothing else in the tree carries it.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Added
 
-- Rich reading view (`:rich` / `Space V`): draws the active note with real fonts and heading sizes, native TeX-style inline and display maths (bundled Latin Modern Math), native Mermaid diagrams across thirteen diagram families, and inline images over Kitty graphics (including inside `tmux` 3.3+ with `allow-passthrough on`), with the editable text reading view as fallback everywhere.
-- Page zoom in the rich reading view with `+`/`=` and `-` (1.15× steps, scaling cells and faces together), plus preserving the top visible line across resizes and reloads.
-- Fixed 16-row tile bands in the rich reading view so scrolling reuses cached PNG tiles and stays within the 33 ms frame budget even at 2× zoom.
+- `misoku mcp`: a local MCP server over stdio for AI agents, with read tools and resources, write tools guarded by content hashes (optimistic concurrency) and confinement to the vault, plus `--dir` and `--read-only`. See `docs/mcp.md`.
 - Task progress tracking across the vault: shared `core.CountTasks` and `LinkIndex.Progress`/`Progresses`, live progress bars (`▰▰▰▱ 3/4`) in the sidebar (gracefully degrading at narrow widths) and dashboard, plus additive `status` and `progress {done, total}` fields on MCP `misoku_read_note` and `misoku_list_notes`.
 - Quick status picker (`space o s`, command palette, or clicking status in the note card / properties table) with digits `1–5` and letter shortcuts `n/a/h/c/d`, working on both open notes (one undo step) and closed sidebar rows (atomic write with SHA-256 guard).
 - Linked-note status and compact progress badges on `[[wiki]]` and Markdown note links in plain preview and rich view (quiet by default; suppressed in headings, tables, embeds, and exports).
@@ -19,9 +19,24 @@ version comes from the tag, so nothing else in the tree carries it.
 - Out-of-vault MCP agent activity panel in the sidebar footer (`UserCacheDir/misoku/agents/`, `--no-activity`, config `agent_activity: true`) showing connected clients, last 5 clickable edits, and a 10 s active-edit pencil glyph.
 - Read-only note card header above line 1 in the raw Markdown editor view (`editor_card: true` by default), with clickable Status and linked notes.
 - First-launch default view chooser (`default_view`: `"split" | "mixed" | "editor" | "rich"`, also opened from `:settings` → **Default view** with the current view preselected or via `Choose default view…` in the command palette) with wrapped card descriptions, sample-note previews, and Mixed view (renamed from Reading view) pre-selected and recommended; Mixed view now refreshes the note card live when ticking checkboxes and draws the clickable heading minimap in the right margin.
-- Status bar messages now truncate cleanly with an ellipsis (`…`) only when the bar is full instead of cutting mid-word.
-- Narrow Mermaid/flowchart diagrams are now centered horizontally within the text column in both Mixed and Rich views while keeping diagram zoom clicks and editable line mapping intact.
-- Heading minimap thumb and active heading indicator now track the editor's scroll position accurately in Mixed view.
+
+### Changed
+
+- The editable reading view (`Space p`) is now called **Mixed view**: rendered and editable in one pane.
+- Narrow diagrams are centered in the text column in the Mixed and Rich views, aligned by their node column so loop-back edges and labels on one side do not push the boxes off center.
+
+### Fixed
+
+- Status bar messages use the free space in the bar and only end in `…` when the bar is really full (they were cut mid-word on wide terminals).
+- The heading minimap's position thumb and active heading now follow the scroll in the Mixed view.
+
+## [1.0.0] - 2026-11-28
+
+### Added
+
+- Rich reading view (`:rich` / `Space V`): draws the active note with real fonts and heading sizes, native TeX-style inline and display maths (bundled Latin Modern Math), native Mermaid diagrams across thirteen diagram families, and inline images over Kitty graphics (including inside `tmux` 3.3+ with `allow-passthrough on`), with the editable text reading view as fallback everywhere.
+- Page zoom in the rich reading view with `+`/`=` and `-` (1.15× steps, scaling cells and faces together), plus preserving the top visible line across resizes and reloads.
+- Fixed 16-row tile bands in the rich reading view so scrolling reuses cached PNG tiles and stays within the 33 ms frame budget even at 2× zoom.
 
 ## [0.36.0] - 2026-11-18
 
